@@ -1,0 +1,434 @@
+diff --git a/src/chromobius/decode/decoder.cc b/src/chromobius/decode/decoder.cc
+index 54fdebd..86d86a5 100644
+--- a/src/chromobius/decode/decoder.cc
++++ b/src/chromobius/decode/decoder.cc
+@@ -34,6 +34,7 @@ Decoder Decoder::from_dem(const stim::DetectorErrorModel &dem, DecoderConfigOpti
+     // To make the decomposition more robust, a composite error can split into a known building block and a remnant.
+     // The remnants are accumulated so they can be added to the building blocks before continuing.
+     std::map<AtomicErrorKey, obsmask_int> remnant_edges;
++    std::vector<DemErrorMobiusBinding> bindings;
+     collect_composite_errors_and_remnants_into_mobius_dem(
+         dem,
+         result.node_colors,
+@@ -41,7 +42,8 @@ Decoder Decoder::from_dem(const stim::DetectorErrorModel &dem, DecoderConfigOpti
+         options.drop_mobius_errors_involving_remnant_errors,
+         options.ignore_decomposition_failures,
+         &result.mobius_dem,
+-        &remnant_edges);
++        &remnant_edges,
++        &bindings);
+     for (const auto &e : remnant_edges) {
+         result.atomic_errors.emplace(std::move(e));
+     }
+@@ -63,11 +65,32 @@ Decoder Decoder::from_dem(const stim::DetectorErrorModel &dem, DecoderConfigOpti
+ 
+     // Prepare the matcher.
+     result.matcher = options.matcher_for(result.mobius_dem);
++    result.matcher->init_prob_updater(bindings);
+     result.euler_tour_solver = EulerTourGraph(result.node_colors.size() * 2);
+ 
+     return result;
+ }
+ 
++obsmask_int Decoder::decode_detection_events_with_prob_updates(
++    std::span<const uint8_t> bit_packed_detection_events,
++    const int64_t *err_indices,
++    const double *probs,
++    size_t count,
++    float *weight_out) {
++    if (count == 0) {
++        return decode_detection_events(bit_packed_detection_events, weight_out);
++    }
++    matcher->apply_prob_updates(err_indices, probs, count);
++    try {
++        obsmask_int res = decode_detection_events(bit_packed_detection_events, weight_out);
++        matcher->restore_prob_updates();
++        return res;
++    } catch (...) {
++        matcher->restore_prob_updates();
++        throw;
++    }
++}
++
+ std::unique_ptr<MatcherInterface> DecoderConfigOptions::matcher_for(const stim::DetectorErrorModel &mobius_dem) const {
+     if (matcher) {
+         return matcher->configured_for_mobius_dem(mobius_dem);
+diff --git a/src/chromobius/decode/decoder.h b/src/chromobius/decode/decoder.h
+index 832193b..c98caeb 100644
+--- a/src/chromobius/decode/decoder.h
++++ b/src/chromobius/decode/decoder.h
+@@ -118,6 +118,14 @@ struct Decoder {
+     /// As part of running, this method clears the detection event data back to 0.
+     obsmask_int decode_detection_events(std::span<const uint8_t> bit_packed_detection_events, float *weight_out = nullptr);
+ 
++    /// In-place zero-rebuild decode with dirty DEM error probability updates and O(|dirty|) restore.
++    obsmask_int decode_detection_events_with_prob_updates(
++        std::span<const uint8_t> bit_packed_detection_events,
++        const int64_t *err_indices,
++        const double *probs,
++        size_t count,
++        float *weight_out = nullptr);
++
+    private:
+     /// Handles getting rid of excitation events within a cycle found by the
+     /// matcher.
+diff --git a/src/chromobius/decode/matcher_interface.h b/src/chromobius/decode/matcher_interface.h
+index fd217b4..ee25d8f 100644
+--- a/src/chromobius/decode/matcher_interface.h
++++ b/src/chromobius/decode/matcher_interface.h
+@@ -18,6 +18,8 @@
+ #define _CHROMOBIUS_DECODE_MATCHER_INTERFACE_H
+ 
+ #include <cstdint>
++#include <stdexcept>
++#include <utility>
+ #include <vector>
+ #include <memory>
+ 
+@@ -25,6 +27,8 @@
+ 
+ namespace chromobius {
+ 
++struct DemErrorMobiusBinding;
++
+ /// This class is used to implement polymorphism
+ struct MatcherInterface {
+     virtual ~MatcherInterface(){};
+@@ -42,6 +46,18 @@ struct MatcherInterface {
+     ///         dem is guaranteed to not contain any boundary edges.
+     virtual void match_edges(
+         const std::vector<uint64_t> &mobius_detection_event_indices, std::vector<int64_t> *out_edge_buffer, float *out_weight = nullptr) = 0;
++
++    virtual void init_prob_updater(const std::vector<DemErrorMobiusBinding> &bindings) {
++        (void)bindings;
++    }
++    virtual void apply_prob_updates(const int64_t *err_indices, const double *probs, size_t count) {
++        (void)err_indices;
++        (void)probs;
++        (void)count;
++        throw std::runtime_error("In-place probability updates not supported by this matcher.");
++    }
++    virtual void restore_prob_updates() {
++    }
+ };
+ 
+ }  // namespace chromobius
+diff --git a/src/chromobius/decode/pymatcher.cc b/src/chromobius/decode/pymatcher.cc
+index 36ccdea..05b3864 100644
+--- a/src/chromobius/decode/pymatcher.cc
++++ b/src/chromobius/decode/pymatcher.cc
+@@ -13,6 +13,11 @@
+ // limitations under the License.
+ 
+ #include "chromobius/decode/pymatcher.h"
++#include "chromobius/graph/collect_composite_errors.h"
++
++#include <algorithm>
++#include <cmath>
++#include <map>
+ 
+ using namespace chromobius;
+ 
+@@ -24,6 +29,132 @@ PymatchingMatcher::PymatchingMatcher(const stim::DetectorErrorModel &dem)
+ 
+ }
+ 
++void PymatchingMatcher::init_prob_updater(const std::vector<DemErrorMobiusBinding> &bindings) {
++    auto &fg = pymatching_matcher.flooder.graph;
++    auto &sg = pymatching_matcher.search_flooder.graph;
++    const size_t n_dem = bindings.size();
++    cur_dem_probs.resize(n_dem);
++    dem_to_mob.assign(n_dem, {});
++    mob_edges.clear();
++
++    std::map<std::pair<uint32_t, uint32_t>, uint32_t> edge_map;
++    for (size_t k = 0; k < n_dem; ++k) {
++        cur_dem_probs[k] = bindings[k].base_prob;
++        bool corner = bindings[k].has_corner_node;
++        for (const auto &uv : bindings[k].mobius_edges) {
++            auto it = edge_map.find(uv);
++            uint32_t eid;
++            if (it == edge_map.end()) {
++                uint32_t u = uv.first, v = uv.second;
++                if (u >= fg.nodes.size() || v >= fg.nodes.size() || u >= sg.nodes.size() || v >= sg.nodes.size()) {
++                    continue;
++                }
++                auto &fnu = fg.nodes[u];
++                auto &fnv = fg.nodes[v];
++                auto &snu = sg.nodes[u];
++                auto &snv = sg.nodes[v];
++                size_t ku_f = SIZE_MAX, kv_f = SIZE_MAX, ku_s = SIZE_MAX, kv_s = SIZE_MAX;
++                for (size_t i = 0; i < fnu.neighbors.size(); ++i)
++                    if (fnu.neighbors[i] == &fnv) { ku_f = i; break; }
++                for (size_t i = 0; i < fnv.neighbors.size(); ++i)
++                    if (fnv.neighbors[i] == &fnu) { kv_f = i; break; }
++                for (size_t i = 0; i < snu.neighbors.size(); ++i)
++                    if (snu.neighbors[i] == &snv) { ku_s = i; break; }
++                for (size_t i = 0; i < snv.neighbors.size(); ++i)
++                    if (snv.neighbors[i] == &snu) { kv_s = i; break; }
++                if (ku_f == SIZE_MAX || kv_f == SIZE_MAX || ku_s == SIZE_MAX || kv_s == SIZE_MAX) {
++                    continue;
++                }
++                eid = static_cast<uint32_t>(mob_edges.size());
++                edge_map.emplace(uv, eid);
++                DirectMobiusEdge e;
++                e.u = u; e.v = v;
++                e.ku_f = static_cast<uint32_t>(ku_f); e.kv_f = static_cast<uint32_t>(kv_f);
++                e.ku_s = static_cast<uint32_t>(ku_s); e.kv_s = static_cast<uint32_t>(kv_s);
++                e.base_w = fnu.neighbor_weights[ku_f];
++                mob_edges.push_back(std::move(e));
++            } else {
++                eid = it->second;
++            }
++            mob_edges[eid].sources.emplace_back(static_cast<uint32_t>(k), corner);
++            auto &adj = dem_to_mob[k];
++            if (std::find(adj.begin(), adj.end(), eid) == adj.end()) {
++                adj.push_back(eid);
++            }
++        }
++    }
++    touched_stamp.assign(mob_edges.size(), 0);
++    cur_stamp = 0;
++    prob_updater_ready = (weight_scaling_constant > 0.0);
++}
++
++void PymatchingMatcher::apply_prob_updates(const int64_t *err_indices, const double *probs, size_t count) {
++    if (!prob_updater_ready || count == 0) {
++        return;
++    }
++    saved_dem_probs.clear();
++    active_mob_edges.clear();
++    ++cur_stamp;
++    if (cur_stamp == 0) {
++        std::fill(touched_stamp.begin(), touched_stamp.end(), 0);
++        cur_stamp = 1;
++    }
++    const size_t n_dem = cur_dem_probs.size();
++    for (size_t i = 0; i < count; ++i) {
++        int64_t raw = err_indices[i];
++        if (raw < 0 || static_cast<size_t>(raw) >= n_dem) {
++            continue;
++        }
++        uint32_t k = static_cast<uint32_t>(raw);
++        saved_dem_probs.emplace_back(k, cur_dem_probs[k]);
++        cur_dem_probs[k] = probs[i];
++        for (uint32_t eid : dem_to_mob[k]) {
++            if (touched_stamp[eid] != cur_stamp) {
++                touched_stamp[eid] = cur_stamp;
++                active_mob_edges.push_back(eid);
++            }
++        }
++    }
++    auto &fg = pymatching_matcher.flooder.graph;
++    auto &sg = pymatching_matcher.search_flooder.graph;
++    const double half_norm = weight_scaling_constant * 0.5;
++    const double max_w_int = static_cast<double>((1 << 24) - 1) * 4.0;
++    for (uint32_t eid : active_mob_edges) {
++        const auto &e = mob_edges[eid];
++        double pmob = 0.0;
++        for (const auto &[k, corner] : e.sources) {
++            double pe = cur_dem_probs[k];
++            if (corner) pe *= pe;
++            pmob = pmob * (1.0 - pe) + (1.0 - pmob) * pe;
++        }
++        pmob = std::clamp(pmob, 1e-15, 0.5);
++        double w = std::log((1.0 - pmob) / pmob);
++        double scaled = std::min(w * half_norm, max_w_int);
++        pm::weight_int wi = static_cast<pm::weight_int>(std::llround(scaled)) * 2;
++        fg.nodes[e.u].neighbor_weights[e.ku_f] = wi;
++        fg.nodes[e.v].neighbor_weights[e.kv_f] = wi;
++        sg.nodes[e.u].neighbor_weights[e.ku_s] = wi;
++        sg.nodes[e.v].neighbor_weights[e.kv_s] = wi;
++    }
++}
++
++void PymatchingMatcher::restore_prob_updates() {
++    auto &fg = pymatching_matcher.flooder.graph;
++    auto &sg = pymatching_matcher.search_flooder.graph;
++    for (uint32_t eid : active_mob_edges) {
++        const auto &e = mob_edges[eid];
++        fg.nodes[e.u].neighbor_weights[e.ku_f] = e.base_w;
++        fg.nodes[e.v].neighbor_weights[e.kv_f] = e.base_w;
++        sg.nodes[e.u].neighbor_weights[e.ku_s] = e.base_w;
++        sg.nodes[e.v].neighbor_weights[e.kv_s] = e.base_w;
++    }
++    for (auto it = saved_dem_probs.rbegin(); it != saved_dem_probs.rend(); ++it) {
++        cur_dem_probs[it->first] = it->second;
++    }
++    active_mob_edges.clear();
++    saved_dem_probs.clear();
++}
++
+ void PymatchingMatcher::match_edges(
+     const std::vector<uint64_t> &mobius_detection_event_indices,
+     std::vector<int64_t> *out_edge_buffer,
+diff --git a/src/chromobius/decode/pymatcher.h b/src/chromobius/decode/pymatcher.h
+index 23f9753..cf0a36d 100644
+--- a/src/chromobius/decode/pymatcher.h
++++ b/src/chromobius/decode/pymatcher.h
+@@ -27,6 +27,22 @@ struct PymatchingMatcher : MatcherInterface {
+     pm::Mwpm pymatching_matcher;
+     double weight_scaling_constant;
+ 
++    struct DirectMobiusEdge {
++        uint32_t u, v;
++        uint32_t ku_f, kv_f;
++        uint32_t ku_s, kv_s;
++        pm::weight_int base_w;
++        std::vector<std::pair<uint32_t, bool>> sources;  // (dem_err_idx, has_corner_node)
++    };
++    std::vector<double> cur_dem_probs;
++    std::vector<DirectMobiusEdge> mob_edges;
++    std::vector<std::vector<uint32_t>> dem_to_mob;
++    std::vector<uint32_t> touched_stamp;
++    uint32_t cur_stamp = 0;
++    std::vector<uint32_t> active_mob_edges;
++    std::vector<std::pair<uint32_t, double>> saved_dem_probs;
++    bool prob_updater_ready = false;
++
+     PymatchingMatcher();
+     PymatchingMatcher(const stim::DetectorErrorModel &dem);
+     virtual ~PymatchingMatcher() = default;
+@@ -35,6 +51,10 @@ struct PymatchingMatcher : MatcherInterface {
+ 
+     virtual void match_edges(
+         const std::vector<uint64_t> &mobius_detection_event_indices, std::vector<int64_t> *out_edge_buffer, float *out_weight = nullptr) override;
++
++    virtual void init_prob_updater(const std::vector<DemErrorMobiusBinding> &bindings) override;
++    virtual void apply_prob_updates(const int64_t *err_indices, const double *probs, size_t count) override;
++    virtual void restore_prob_updates() override;
+ };
+ 
+ }  // namespace chromobius
+diff --git a/src/chromobius/graph/collect_composite_errors.cc b/src/chromobius/graph/collect_composite_errors.cc
+index 31bd4d0..ace5bfc 100644
+--- a/src/chromobius/graph/collect_composite_errors.cc
++++ b/src/chromobius/graph/collect_composite_errors.cc
+@@ -341,7 +341,8 @@ void chromobius::collect_composite_errors_and_remnants_into_mobius_dem(
+     bool drop_mobius_errors_involving_remnant_errors,
+     bool ignore_decomposition_failures,
+     stim::DetectorErrorModel *out_mobius_dem,
+-    std::map<AtomicErrorKey, obsmask_int> *out_remnants) {
++    std::map<AtomicErrorKey, obsmask_int> *out_remnants,
++    std::vector<DemErrorMobiusBinding> *out_bindings) {
+ 
+     stim::SparseXorVec<node_offset_int> dets;
+     std::vector<node_offset_int> x_buf;
+@@ -373,6 +374,7 @@ void chromobius::collect_composite_errors_and_remnants_into_mobius_dem(
+ 
+         // Convert atomic errors into mobius detection events with decomposition suggestions.
+         composite_error_buffer.clear();
++        DemErrorMobiusBinding binding{instruction.arg_data[0], false, {}};
+         bool has_corner_node = false;
+         for (const auto &atom : atoms_buf) {
+             has_corner_node |= atom.dets[1] == BOUNDARY_NODE;
+@@ -380,8 +382,17 @@ void chromobius::collect_composite_errors_and_remnants_into_mobius_dem(
+                 composite_error_buffer.push_back(stim::DemTarget::relative_detector_id(d1));
+                 composite_error_buffer.push_back(stim::DemTarget::relative_detector_id(d2));
+                 composite_error_buffer.push_back(stim::DemTarget::separator());
++                if (out_bindings != nullptr && d1 != d2) {
++                    uint32_t u = d1 < d2 ? d1 : d2;
++                    uint32_t v = d1 < d2 ? d2 : d1;
++                    binding.mobius_edges.emplace_back(u, v);
++                }
+             });
+         }
++        binding.has_corner_node = has_corner_node;
++        if (out_bindings != nullptr) {
++            out_bindings->push_back(std::move(binding));
++        }
+ 
+         // Put the composite error into the mobius dem as an error instruction.
+         if (!composite_error_buffer.empty()) {
+diff --git a/src/chromobius/graph/collect_composite_errors.h b/src/chromobius/graph/collect_composite_errors.h
+index c375613..fbf26e8 100644
+--- a/src/chromobius/graph/collect_composite_errors.h
++++ b/src/chromobius/graph/collect_composite_errors.h
+@@ -23,8 +23,17 @@
+ #include "chromobius/datatypes/color_basis.h"
+ #include "chromobius/graph/collect_atomic_errors.h"
+ 
++#include <utility>
++#include <vector>
++
+ namespace chromobius {
+ 
++struct DemErrorMobiusBinding {
++    double base_prob;
++    bool has_corner_node;
++    std::vector<std::pair<uint32_t, uint32_t>> mobius_edges;
++};
++
+ /// Builds the mobius dem by decomposing errors from a dem into known atomic errors.
+ ///
+ /// Args:
+@@ -39,6 +48,7 @@ namespace chromobius {
+ ///         errors, but can be decomposed into an atomic error and a leftover part that
+ ///         would be a valid atomic error. This is where the remnants that are used
+ ///         get written.
++///     out_bindings: Optional per-input-DEM-error mapping to mobius edges for in-place updates.
+ void collect_composite_errors_and_remnants_into_mobius_dem(
+     const stim::DetectorErrorModel &dem,
+     std::span<const ColorBasis> node_colors,
+@@ -46,7 +56,8 @@ void collect_composite_errors_and_remnants_into_mobius_dem(
+     bool drop_mobius_errors_involving_remnant_errors,
+     bool ignore_decomposition_failures,
+     stim::DetectorErrorModel *out_mobius_dem,
+-    std::map<AtomicErrorKey, obsmask_int> *out_remnants);
++    std::map<AtomicErrorKey, obsmask_int> *out_remnants,
++    std::vector<DemErrorMobiusBinding> *out_bindings = nullptr);
+ 
+ }  // namespace chromobius
+ 
+diff --git a/src/chromobius/pybind/chromobius.pybind.cc b/src/chromobius/pybind/chromobius.pybind.cc
+index 7729e98..e066afa 100644
+--- a/src/chromobius/pybind/chromobius.pybind.cc
++++ b/src/chromobius/pybind/chromobius.pybind.cc
+@@ -115,6 +115,32 @@ struct CompiledDecoder {
+             return result_buf;
+         }
+     }
++
++    pybind11::array_t<uint8_t> predict_obs_flips_with_prob_updates(
++        const pybind11::array_t<uint8_t, pybind11::array::c_style | pybind11::array::forcecast> &dets,
++        const pybind11::array_t<int64_t, pybind11::array::c_style | pybind11::array::forcecast> &err_indices,
++        const pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> &probs) {
++        if (dets.ndim() != 1 || static_cast<uint64_t>(dets.shape(0)) != num_detector_bytes) {
++            throw std::invalid_argument("dets must be 1D uint8 array of length num_detector_bytes.");
++        }
++        auto idx_buf = err_indices.request();
++        auto prob_buf = probs.request();
++        if (idx_buf.size != prob_buf.size) {
++            throw std::invalid_argument("error_indices and probabilities must have identical length.");
++        }
++        chromobius::obsmask_int pred = decoder.decode_detection_events_with_prob_updates(
++            {dets.data(), dets.data() + num_detector_bytes},
++            static_cast<const int64_t *>(idx_buf.ptr),
++            static_cast<const double *>(prob_buf.ptr),
++            static_cast<size_t>(idx_buf.size),
++            nullptr);
++        pybind11::array_t<uint8_t> out(num_observable_bytes);
++        uint8_t *out_ptr = out.mutable_data();
++        for (size_t k = 0; k < num_observable_bytes; ++k) {
++            out_ptr[k] = static_cast<uint8_t>((pred >> (8 * k)) & 0xFF);
++        }
++        return out;
++    }
+ };
+ 
+ PYBIND11_MODULE(chromobius, m) {
+@@ -233,6 +259,14 @@ PYBIND11_MODULE(chromobius, m) {
+         )DOC")
+             .data());
+ 
++    compiled_decoder.def(
++        "predict_obs_flips_with_prob_updates",
++        &CompiledDecoder::predict_obs_flips_with_prob_updates,
++        pybind11::arg("dets"),
++        pybind11::arg("error_indices"),
++        pybind11::arg("probabilities"),
++        "Zero-rebuild in-place decode with dirty DEM error probability updates and O(|dirty|) restore.");
++
+     compiled_decoder.def(
+         "predict_weighted_obs_flips_from_dets_bit_packed",
+         [](CompiledDecoder &self, const pybind11::object &dets_obj) -> pybind11::object{

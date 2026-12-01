@@ -1,0 +1,21 @@
+[package]
+name = "bsd"
+version = "0.1.0"
+edition = "2021"
+description = "Bayesian sector decoupling engine for quantum error correction decoders"
+readme = "README.md"
+
+[lib]
+name = "_bsd"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+fearless_simd = { version = "1.2.0", features = ["force_support_fallback"] }
+pyo3 = { version = "0.28.2", features = ["extension-module"] }
+numpy = "0.28.0"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

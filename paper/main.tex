@@ -1,0 +1,435 @@
+\documentclass[aps,prx,twocolumn,10pt,superscriptaddress,longbibliography,floatfix]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\#}
+\def\UrlBigBreaks{}
+\def\UrlNoBreaks{\do\:}
+
+\makeatletter
+% REVTeX 4.2 writes author="08" without the jnrlst bit (0x40), triggering a
+% harmless apsrev4-2.bst dependency warning; author="48" matches the resolved flags.
+\def\@bibdataout@aps{%
+  \immediate\write\@bibdataout{%
+    @CONTROL{%
+      apsrev42Control%
+      \longbibliography@sw{%
+        ,author="48",editor="1",pages="0",title="0",year="1"%
+      }{%
+        ,author="48",editor="1",pages="0",title="",year="1"%
+      }%
+    }%
+  }%
+  \immediate\write\@auxout{\string\citation{apsrev42Control}}%
+}
+\def\bibfont{\small\@rightskip=0pt plus 2em\rightskip\@rightskip\@clubpenalty\clubpenalty}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\input{bsd_macros.tex}
+
+\begin{document}
+
+\title{Fast and Accurate Correlated Decoding of Quantum Error-Correcting Codes}
+
+\author{Yiming Zhang}
+\email{zhangyiming21@mail.ustc.edu.cn}
+\affiliation{Hefei National Research Center for Physical Sciences at the Microscale and School of Physical Sciences, University of Science and Technology of China}
+\affiliation{Shanghai Research Center for Quantum Science and CAS Center for Excellence in Quantum Information and Quantum Physics, University of Science and Technology of China}
+
+\author{Riling Li}
+\affiliation{Institute of Computing Technology, Chinese Academy of Sciences}
+
+\author{Ke Liu}
+\email{ke.liu@ustc.edu.cn}
+\affiliation{Hefei National Research Center for Physical Sciences at the Microscale and School of Physical Sciences, University of Science and Technology of China}
+\affiliation{Shanghai Research Center for Quantum Science and CAS Center for Excellence in Quantum Information and Quantum Physics, University of Science and Technology of China}
+
+
+\begin{abstract}
+Correlated errors are common in fault-tolerant quantum computation and can be decisive in selecting a logical correction.
+Here, we introduce \emph{Bayesian sector decoupling} (\bsd{}), a simple, decoder-agnostic preprocessing layer that efficiently exploits correlations between stabilizer sectors.
+Our method converts soft information inferred solely from one stabilizer sector into Bayesian prior updates for a primary decoder that processes the other sector's syndrome, preserving its decoding graph.
+\bsd{} computes and passes the scalar priors in linear time, confining preliminary inference to the opposite-sector graph to avoid inter-sector short cycles.
+We demonstrate that adding this pre-stage substantially reduces logical error rates across a broad range of code families and decoding algorithms under circuit-level depolarizing noise.
+Using surface, color, and bivariate bicycle codes as explicit benchmarks, we show order-of-magnitude reductions in logical error rates relative to standalone \textsc{MWPM}, \textsc{Chromobius}, and \textsc{Relay-BP}, respectively, at experimentally relevant physical error rates.
+We further characterize decoding accuracy and runtime as functions of code distance and physical error rate.
+The same framework extends to heralded Pauli erasures and is compatible with parallel hardware acceleration and windowed streaming.
+\bsd{} readily integrates with existing and future decoders, providing a common, lightweight route to fast and accurate correlated decoding.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+Correlated errors are pervasive in realistic settings for quantum error correction.
+Under circuit-level noise, correlated errors such as Pauli-$Y$ errors and two-qubit gate errors can trigger detection events in both the $X$ and $Z$ stabilizer sectors of a Calderbank--Shor--Steane (CSS) code~\cite{gidney2021stim,higgott2023improved}.
+Error histories with the same syndrome in one sector can require different logical corrections.
+The measured syndrome in the other sector can shift the relative probabilities of the corresponding logical classes and change which correction is most probable.
+\emph{Split-sector decoding} restricts inference to a single projected check graph.
+This preserves the graph structure used by efficient single-sector decoders while discarding information carried by correlations between the two syndromes.
+\emph{Monolithic joint-$XZ$ decoding} processes both syndromes on a joint check graph.
+Coupling the two sectors can give a single error more than two detector endpoints, precluding its direct representation as a matching edge.
+It can also disrupt the three-colorability used by color-code decoders, enlarge best-first search spaces~\cite{beni2025tesseract}, and introduce short cycles that impede iterative quantum low-density parity-check (qLDPC) decoding~\cite{maan2026decoding}.
+
+Prior correlated decoders face distinct trade-offs. Sequential conditioning and correlated matching reweight one sector from a hard correction~\cite{fowler2013optimal,delfosse2014decoding,paler2023pipelined}, but discard uncertainty among competing paths. Quaternary belief propagation~\cite{poulin2008iterative,kuo2020refined}, modified coupled BP~\cite{rigby2019modified}, \textsc{BeliefMatching}~\cite{higgott2023improved}, and joint-$XZ$ qLDPC decoders~\cite{muller2025improved} instead exchange soft messages across both sectors simultaneously. However, coupling both sectors introduces dense inter-sector four-cycles that cause message overcounting, non-convergence, and high runtime overhead. Feeding coupled-graph posteriors into a secondary primary pass also reuses primary-syndrome information. For qLDPC codes, graph augmentation and rewiring removes four-cycles induced by $Y$-type errors to improve iterative decoding, but modifies the joint decoding graph itself~\cite{maan2026decoding}. Meanwhile, monolithic search, hypergraph, and learned joint decoders target full-$XZ$ correlations directly~\cite{beni2025tesseract,wu2025minimum,bausch2024learning}, at the cost of rapidly growing search spaces, backend-specific constraints, or training overhead. Across these approaches, capturing cross-sector correlations typically requires restricting to one decoder family, accepting the short-cycle instability and cost of joint-$XZ$ inference, or modifying the primary decoding graph.
+
+In this article, we overcome these limitations by introducing \emph{Bayesian sector decoupling} (\bsd{}), a simple decoder-agnostic pre-stage placed before the primary decoder. Rather than solving a coupled two-sector problem, \bsd{} runs a small, fixed number of belief propagation (BP) iterations on the compressed opposite-sector witness graph and uses the resulting likelihood ratios to update the primary error priors in closed form for each shot. Both steps require only elementary linear-time message updates and scalar arithmetic. They add negligible runtime overhead on search and iterative decoders while supporting parallel hardware and bounded-lookahead streaming. Crucially, \bsd{} interfaces with the primary decoder solely through per-shot prior weights without altering the primary decoding graph, so the same pre-stage applies across diverse decoder families.
+
+\bsd{} provides a common, lightweight route to lower logical error rates across code families and decoding algorithms.
+To demonstrate its power under circuit-level depolarizing noise, we benchmark it on a broad range of prominent quantum codes and primary decoders, observing improved thresholds and substantial sub-threshold gains in every regime.
+On rotated surface codes, pairing \bsd{} with minimum-weight perfect matching (\textsc{MWPM}) lowers the $d = 11$ logical error rate by ${\sim}9.8\times$ at $p = 10^{-3}$ over standalone \textsc{MWPM} and improves upon \textsc{BeliefMatching} and two-pass correlated \textsc{MWPM} below threshold.
+On 2D color codes, \bsd{}+\textsc{Chromobius} lowers the $d = 13$ logical error rate at $p = 10^{-3}$ by ${\sim}8.3\times$ over \textsc{Chromobius}, while \bsd{}+\textsc{Tesseract} reduces it by ${\sim}6.5\times$ over single-sector \textsc{Tesseract} and achieves accuracy comparable to short-beam joint-$XZ$ \textsc{Tesseract} one to two orders of magnitude faster.
+On bivariate bicycle codes, \bsd{}+\textsc{Relay-BP} lowers the $[\![144,12,12]\!]$ logical error rate by ${\sim}10.7\times$ at $p = 2\times 10^{-3}$ over \textsc{Relay-BP}, outperforms monolithic \textsc{XYZ-Relay-BP}, and incurs minimal runtime overhead, while \bsd{}+\textsc{BPOSD} achieves a ${\sim}7.2\times$ reduction on the same benchmark.
+
+The gains follow from decoupling soft witness inference from primary decoding. Projecting onto the compressed witness graph omits all primary checks and merges parallel cross-sector errors, eliminating inter-sector four-cycles. Because witness BP supplies soft probabilities rather than a hard syndrome-satisfying correction, split beliefs across degenerate witness paths still guide the primary decoder instead of causing decoding failure. Closed-form Bayesian folding then exports strictly extrinsic opposite-sector beliefs without reusing the primary syndrome, promoting cross-sector errors near active witness defects while suppressing untriggered ones in quiet regions.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:bipartition} introduces the detector error model, sector bipartition, and split decoding. Section~\ref{sec:framework} derives the conditioning theory and multi-bridge limits of \bsd{}, formulates its algorithm and complexity, and extends it to heralded Pauli erasures via \bsde{}. Section~\ref{sec:performance} benchmarks decoding accuracy and speed across four circuit regimes and five primary decoders. Section~\ref{sec:discussion} concludes with a discussion and outlook. Appendix~\ref{app:bsd2p} introduces a two-pass reciprocal extension (\bsdtwop{}) to mitigate multi-bridge conflicts, and Appendix~\ref{app:spatial_hadamard} demonstrates flag-conditioned \bsd{}+\textsc{MWPM} decoding on spatial Hadamard circuits.
+
+% =============================================================================
+\section{Detector Error Model Sector Bipartition}
+\label{sec:bipartition}
+% =============================================================================
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig1_framework.pdf}
+    \caption{Bayesian sector decoupling (\bsd{}) and its multi-bridge limit.
+    (a) In a $d=3$ rotated surface code, $E_Z$ (blue) and $E_X$ (red) act within their respective sectors. Two adjacent Pauli-$Y$ errors in $E_{XZ}$ (purple) share checks $z_3$ and $x_2$, forming the four-cycle $z_3$--$b_1$--$x_2$--$b_2$--$z_3$ (orange).
+    (b) Given the witness syndrome $s_X$, damped belief propagation on the witness graph $G_X$ estimates the extrinsic likelihood ratio $C(f)$ for each witness footprint $f$. Using the competing prior $c_j$, bridge folding reweights each bridge $j$ to $\tilde{p}_j$ and combines ($\oplus$) it with the pure-primary prior $p_{\mathrm{pure}}$ into the conditioned prior $p_{\mathrm{cond}}$. Only the primary decoder accesses $s_Z$, decoding on $D_Z$ with updated weights $w(p_{\mathrm{cond}})$ to predict $\hat{\ell}_Z$.
+    (c) Squares are checks, diamonds are bridges, and circles are single-sector errors. Filled squares mark observed syndrome bits $s_X=(1,0)$ and, on the right, $s_Z=(0,1)$, under the priors specified in Sec.~\ref{subsec:theory}. Numbers beside the diamonds show exact marginals $P(b_i=1\mid s_X)$, where $b_1 \oplus b_2 = 1$ holds with certainty. On the left, independent XOR folding within one column gives $0.9 \oplus 0.1 = 0.82$ instead of $1$. On the right, independent priors across columns favor $\ell_Z=1$ by $9{:}2$, whereas the joint posterior favors $\ell_Z=0$ by $444{:}1$.}
+    \label{fig:framework}
+\end{figure*}
+
+A detector error model~\cite{gidney2021stim} on detector set $V = \{1, \dots, N_{\mathrm{det}}\}$ and mechanism set $E = \{1, \dots, M\}$ defines $M$ independent binary error mechanisms $\bm{e} \in \mathbb{F}_2^M$ with prior vector $\bm{p} \in (0, 1/2)^M$ and log-odds $w_j = \ln[(1 - p_j)/p_j] > 0$. It also specifies a detector matrix $D \in \mathbb{F}_2^{N_{\mathrm{det}} \times M}$ and an observable matrix $L \in \mathbb{F}_2^{N_{\mathrm{obs}} \times M}$. Observing a binary syndrome $s \in \mathbb{F}_2^{N_{\mathrm{det}}}$ defines the posterior
+\begin{equation}
+    P(\bm{e} \mid s) \propto \mathbb{I}[D\bm{e} = s]\exp\!\left(-\sum_{j=1}^M w_j e_j\right),
+    \label{eq:dem_posterior}
+\end{equation}
+where the indicator $\mathbb{I}[D\bm{e} = s] \in \{0, 1\}$ enforces parity satisfaction modulo $2$.
+
+For any detector subset $V_A \subseteq V$, let $S_A(j) = \operatorname{supp}(D_{V_A, j})$ denote the support of mechanism $j$ in $V_A$. A DEM admits a \emph{sector bipartition} $V = V_P \sqcup V_W$ into a primary sector $V_P$ and a non-empty witness sector $V_W$ whenever witness-only mechanisms do not flip the protected logical observables,
+\begin{equation}
+    S_P(j) = \emptyset \text{ and } S_W(j) \neq \emptyset \implies L_j = \bm{0}.
+    \label{eq:sector_bipartition}
+\end{equation}
+Condition~\eqref{eq:sector_bipartition} ensures that omitting witness-only mechanisms preserves the exact logical action $L\bm{e}$ on primary columns, while the projected primary graph must separately satisfy any structural constraints of the chosen primary decoder. Non-trivial witness sectors arise naturally from Calderbank--Shor--Steane (CSS) check separation, sublattice symmetries, or Pauli-frame structure. Throughout this paper, we focus on CSS $Z$-memory circuits with $(V_P, V_W) = (V_Z, V_X)$. Interchanging $X$ and $Z$ handles $X$-memory identically. In certain flagged circuits whose primary sector remains matchable, ancilla flag checks can also be absorbed into $V_W$ to update primary weights without altering the matching graph, as demonstrated for spatial Hadamard circuits in Appendix~\ref{app:spatial_hadamard}.
+
+This detector bipartition splits the error mechanisms into three disjoint classes,
+\begin{equation}
+    E = E_Z \sqcup E_X \sqcup E_{XZ},
+    \label{eq:error_partition}
+\end{equation}
+where $E_Z$ touches only $V_Z$, $E_X$ touches only $V_X$, and cross-sector bridges $E_{XZ}$ touch both sectors, as shown in Fig.~\ref{fig:framework}(a). To interface with an unmodified primary decoder, we compress equivalent mechanisms separately on each sector. Throughout, $\oplus$ denotes $\mathbb{F}_2$ addition on binary variables and odd-parity convolution $a \oplus b \equiv a(1 - b) + b(1 - a)$ on probabilities, with empty-set identity $0$.
+
+On the primary sector, we group mechanisms $j \in E_Z \sqcup E_{XZ}$ with identical primary signature $(S_Z(j), L_j)$ into compressed columns $u \in U_Z$. This defines the binary column-projection matrix $B \in \mathbb{F}_2^{|U_Z| \times M}$, the projected check matrix $D_Z \in \mathbb{F}_2^{|V_Z| \times |U_Z|}$, and the observable matrix $L_Z \in \mathbb{F}_2^{N_{\mathrm{obs}} \times |U_Z|}$ such that $D_{V_Z}\bm{e} = D_Z \bm{e}_Z$ and $L\bm{e} = L_Z \bm{e}_Z$ for $\bm{e}_Z = B\bm{e}$. Each column $u \in U_Z$ combines an aggregate pure-primary parity $e_{\mathrm{pure}, u}$ of prior $p_{\mathrm{pure}}(u)$ with its incident bridges $\mathcal{B}(u) = \{j_1, \dots, j_{k_u}\} \subseteq E_{XZ}$, giving column parity $e_{Z, u} = e_{\mathrm{pure}, u} \oplus \bigoplus_{a=1}^{k_u} e_{j_a}$ and static split prior
+\begin{equation}
+    p_{\mathrm{split}}(u) = p_{\mathrm{pure}}(u) \oplus \bigoplus_{a=1}^{k_u} p_{j_a}.
+    \label{eq:split_prior}
+\end{equation}
+
+Symmetrically, on the witness sector, we group mechanisms $j \in E_X \sqcup E_{XZ}$ by distinct opposite-sector \emph{footprint} $f = S_X(j) \in F_X$. Each footprint $f$ combines pure witness errors $E_X(f)$ of aggregate prior $p_{\mathrm{pure}, X}(f)$ with cross-sector bridges $E_{XZ}(f)$, defining an aggregate witness parity $\xi_f$ and marginal prior $q_f \in (0, 1/2)$,
+\begin{equation}
+\begin{aligned}
+    \xi_f &= \bigoplus_{j \in E_X(f) \sqcup E_{XZ}(f)} e_j, \\
+    q_f &= p_{\mathrm{pure}, X}(f) \oplus \bigoplus_{j \in E_{XZ}(f)} p_j,
+\end{aligned}
+    \label{eq:witness_marginal}
+\end{equation}
+with prior log-odds $w_{\mathrm{marg}}(f) = \ln[(1 - q_f)/q_f]$. Collecting these distinct footprints forms the compressed witness matrix $D_X^{\mathrm{marg}} \in \mathbb{F}_2^{|V_X| \times |F_X|}$ and Tanner graph $G_X$. Because $G_X$ omits all primary rows $V_Z$, every inter-sector four-cycle is removed prior to witness inference.
+
+We define \emph{split decoding} as solving the primary syndrome $s_Z$ on $(D_Z, L_Z)$ using only the static priors $p_{\mathrm{split}}(u)$ of Eq.~\eqref{eq:split_prior}. Equivalently, a split decoder targets the sector-projected posterior
+\begin{equation}
+\begin{aligned}
+    P_{\mathrm{split}}(\bm{e}_Z \mid s_Z) \propto{}& \mathbb{I}[D_Z \bm{e}_Z = s_Z] \\
+    &\times \exp\!\left(-\sum_{u \in U_Z} w_{\mathrm{split}}(u)\, e_{Z, u}\right),
+\end{aligned}
+    \label{eq:split_posterior}
+\end{equation}
+where $w_{\mathrm{split}}(u) = \ln[(1 - p_{\mathrm{split}}(u))/p_{\mathrm{split}}(u)]$ denotes the static log-odds.
+
+Keeping decoding within one sector preserves the specialized graph structure exploited by fast primary decoders. However, split decoding discards the opposite-sector syndrome $s_X$ altogether and evaluates every bridge $j \in E_{XZ}$ at its unconditional prior $p_j$. Circuit-level Pauli-$Y$ and two-qubit gate errors generate cross-sector mechanisms that trigger defects in both $V_Z$ and $V_X$. Ignoring $s_X$ misses active witness defects that raise the likelihood of incident bridges as well as quiet witness checks that suppress untriggered bridges below their static priors. Conversely, merging both sectors into a monolithic joint-$XZ$ graph destroys the specialized primary graph structure and introduces dense inter-sector four-cycles, such as $z_3$--$b_1$--$x_2$--$b_2$--$z_3$ in Fig.~\ref{fig:framework}(a). This motivates conditioning the primary priors on $s_X$ while leaving $(D_Z, L_Z)$ strictly unmodified.
+
+% =============================================================================
+\section{Bayesian Sector Decoupling}
+\label{sec:framework}
+% =============================================================================
+
+\bsd{} resolves the trade-off in Sec.~\ref{sec:bipartition} by decoupling inference across the two sectors through Bayes' rule. For any DEM satisfying Eq.~\eqref{eq:sector_bipartition}, the exact posterior over primary column parities $\bm{e}_Z = B\bm{e} \in \mathbb{F}_2^{|U_Z|}$ given $(s_Z, s_X)$ factorizes as
+\begin{equation}
+    P(\bm{e}_Z \mid s_Z, s_X) \propto \mathbb{I}[D_Z \bm{e}_Z = s_Z]\, P(\bm{e}_Z \mid s_X).
+    \label{eq:bayes_sector_factor}
+\end{equation}
+Compared with split decoding in Eq.~\eqref{eq:split_posterior}, the primary check constraint and graph $(D_Z, L_Z)$ stay unchanged, while the static prior $P(\bm{e}_Z)$ is replaced by the witness-conditioned prior $P(\bm{e}_Z \mid s_X)$. Estimating $P(\bm{e}_Z \mid s_X)$ strictly from $s_X$ on $G_X$ avoids inter-sector four-cycles and excludes $s_Z$ from the pre-stage. Because unmodified primary decoders accept additive per-column weights, \bsd{} approximates $P(\bm{e}_Z \mid s_X)$ as a product of conditioned column priors $p_{\mathrm{cond}}(u; s_X)$.
+
+\subsection{Bridge Conditioning and Column Folding}
+\label{subsec:exact_cond}
+
+Throughout this section, a superscript $\star$ denotes exact Bayesian quantities to distinguish them from bounded-iteration BP estimates. Consider a bridge $j \in E_{XZ}(f)$ on witness footprint $f \in F_X$. All other errors sharing footprint $f$ combine into one competing parity $e_{\mathrm{comp}}(j)$ with competing prior
+\begin{equation}
+    c_j = p_{\mathrm{pure}, X}(f) \oplus \bigoplus_{b \in E_{XZ}(f)\setminus\{j\}} p_b.
+    \label{eq:competing_prior}
+\end{equation}
+On \emph{any} witness graph $G_X$, with or without cycles, the exact conditional marginal of bridge $j$ depends on $s_X$ solely through its footprint posterior $m_f^{\star} = P(\xi_f = 1 \mid s_X)$.
+
+\begin{proposition}[Exact Bridge-Marginal Identity]
+\label{prop:bridge_identity}
+Consider any syndrome $s_X$ with $P(s_X) > 0$ and any footprint $f \in F_X$ with marginal prior $q = q_f \in (0, 1/2]$ and exact posterior $m = m_f^{\star} \in [0, 1]$. For any bridge $j \in E_{XZ}(f)$ with competing prior $c = c_j \in [0, 1/2]$,
+\begin{equation}
+    \tilde{p}_j^{\star}(s_X) = P(e_j = 1 \mid s_X) = (1 - m)\frac{p_j c}{1 - q} + m\frac{p_j (1 - c)}{q}.
+    \label{eq:bridge_marginal_exact}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The mechanism subsets $\{j\}$, $[E_X(f)\cup E_{XZ}(f)]\setminus\{j\}$, and $E \setminus [E_X(f)\cup E_{XZ}(f)]$ are pairwise disjoint. Hence $e_j$, $e_{\mathrm{comp}}(j)$, and $\{\xi_{f'}\}_{f' \neq f}$ are mutually independent a priori. Once $\xi_f = e_j \oplus e_{\mathrm{comp}}(j)$ is fixed, $D_X^{\mathrm{marg}}\bm{\xi} = s_X$ constrains only $\{\xi_{f'}\}_{f' \neq f}$, so $s_X$ is conditionally independent of $(e_j, e_{\mathrm{comp}}(j))$ given $\xi_f$. Conditioning on $\xi_f$ gives $P(e_j = 1 \mid \xi_f = 0) = p_j c / (1 - q)$ and $P(e_j = 1 \mid \xi_f = 1) = p_j(1 - c)/q$. Averaging over $\xi_f \in \{0, 1\}$ with weights $(1 - m, m)$ yields Eq.~\eqref{eq:bridge_marginal_exact}.
+\end{proof}
+
+Approximating the bridges incident to primary column $u \in U_Z$ as conditionally independent given $s_X$, we fold their conditioned marginals into the conditioned column prior
+\begin{equation}
+    p_{\mathrm{cond}}(u; s_X) = p_{\mathrm{pure}}(u) \oplus \bigoplus_{a=1}^{k_u} \tilde{p}_{j_a}(s_X).
+    \label{eq:exact_tree_prior}
+\end{equation}
+Replacing $p_{\mathrm{split}}(u)$ with $p_{\mathrm{cond}}(u; s_X)$ in Eq.~\eqref{eq:split_posterior} supplies the conditioned weights used to decode $s_Z$ on $(D_Z, L_Z)$. Both Eq.~\eqref{eq:exact_tree_prior} and the product prior across columns treat bridges as conditionally independent given $s_X$, an approximation analyzed in Sec.~\ref{subsec:theory}.
+
+To evaluate Eq.~\eqref{eq:bridge_marginal_exact} from witness-graph messages, define the exact extrinsic likelihood ratio $C^{\star}(f; s_X) = P(s_X \mid \xi_f = 1)/P(s_X \mid \xi_f = 0)$. By Bayes' rule on $\xi_f$, the footprint posterior odds satisfy $m / (1 - m) = \frac{q}{1 - q} C^{\star}(f; s_X)$. Substituting this relation and $q = p_j(1 - c) + (1 - p_j)c$ into Eq.~\eqref{eq:bridge_marginal_exact} yields the extrinsic-odds update
+\begin{equation}
+\begin{aligned}
+    \tilde{p}_j^{\star}(s_X) &= \frac{p_j A_j^{\star}(s_X)}{(1 - p_j) B_j^{\star}(s_X) + p_j A_j^{\star}(s_X)}, \\
+    A_j^{\star}(s_X) &= (1 - c)\, C^{\star}(f; s_X) + c, \\
+    B_j^{\star}(s_X) &= 1 - c + c\, C^{\star}(f; s_X),
+\end{aligned}
+\label{eq:competing_bridge_bayes}
+\end{equation}
+with continuous limit $p_j(1 - c)/q$ as $C^{\star} \to \infty$ and $\tilde{p}_j^{\star}(s_X) = p_j$ at the $c = q = 1/2$ boundary realized by uniform erasures in Sec.~\ref{subsec:erasure_theory}. For any $c < 1/2$, Eq.~\eqref{eq:competing_bridge_bayes} is strictly increasing in $C^{\star}(f; s_X)$, satisfying $\tilde{p}_j^{\star}(s_X) > p_j$ iff $C^{\star}(f; s_X) > 1$. Offline setup computes $q$ and $c$ once from the DEM, while online inference estimates only $C^{\star}(f; s_X)$ from $s_X$ on $G_X$.
+
+In practice, we estimate $C^{\star}(f; s_X)$ using sum-product BP on $G_X$. Undamped sum-product recovers exact $C^{\star}(f; s_X)$ after sufficient propagation on an acyclic witness graph~\cite{kschischang2001factor}, whereas damped fixed-sweep BP yields an approximation $C(f; s_X)$ on cyclic circuit-level graphs. Projecting onto $G_X$ eliminates all inter-sector and parallel-footprint four-cycles, leaving zero four-cycles on graphlike surface-code witness graphs and over two orders of magnitude fewer four-cycles than the joint-$XZ$ DEM on color and bivariate bicycle (BB) codes. Moreover, witness BP never thresholds its marginals into a hard witness correction. Even when degenerate witness paths split belief across multiple footprints, passing those soft ratios via Eq.~\eqref{eq:competing_bridge_bayes} guides the primary decoder while $(D_Z, L_Z)$ enforces exact primary parity. Footprints with $C(f; s_X) > 1$ promote bridges near active witness defects, whereas quiet regions with $C(f; s_X) < 1$ suppress untriggered bridges below their static priors.
+
+\subsection{Multi-Bridge Correlation Limit}
+\label{subsec:theory}
+
+Even with exact bridge marginals $\tilde{p}_j^{\star}(s_X)$, a product of conditioned column priors is exact only under strict structural conditions. Within-column folding in Eq.~\eqref{eq:exact_tree_prior} is exact whenever a column's bridges lie in distinct connected components of $G_X$, and at most one bridge per component suffices for full factorization across columns. Realistic spacetime witness graphs violate these sufficient conditions because one connected component couples many bridges within and across primary columns.
+
+Within a single column, independent XOR folding omits correlation between bridges connected on $G_X$. On the left of Fig.~\ref{fig:framework}(c), two bridges $b_1$ and $b_2$ share primary signature $(z_1, 0)$ along the witness chain $x_1 = b_1 \oplus b_2$, $x_2 = b_2 \oplus c$ at $s_X = (1, 0)$, with priors $p_{b_1} = p_{b_2} = p_c = \tfrac{1}{10}$. Their true combined parity is $b_1 \oplus b_2 = 1$ with certainty, whereas folding their exact marginals via Eq.~\eqref{eq:exact_tree_prior} gives $0.9 \oplus 0.1 = 0.82$.
+
+Between columns, bridges sharing an active witness footprint compete to explain the same defect. For two bridges $a, b \in E_{XZ}(f)$ on footprint $f$ with competing prior $c_{ab} < 1/2$ for all remaining errors on $f$ and exact extrinsic ratio $C = C^{\star}(f; s_X)$, their joint conditional probabilities $W_{uv} = P(e_a = u, e_b = v \mid s_X)$ for $u, v \in \{0, 1\}$ satisfy
+\begin{equation}
+    \ln\frac{W_{11} W_{00}}{W_{10} W_{01}} = 2\ln\frac{1 - c_{ab} + c_{ab} C}{c_{ab} + (1 - c_{ab}) C}.
+    \label{eq:pair_cross_ratio}
+\end{equation}
+On quiet footprints ($C < 1$), Eq.~\eqref{eq:pair_cross_ratio} is positive, which remains benign because activating two suppressed bridges carries $O(p^2)$ probability. On active footprints ($C > 1$), this ratio turns negative, and the bridges approach mutual exclusion ($W_{11} \to 0$) as $C \to \infty$ and $c_{ab} \to 0$. Similar competition across distinct footprints can reverse the optimal logical decision even on a tree. On the right of Fig.~\ref{fig:framework}(c), we add primary checks $z_1 = a_1 \oplus b_1$ and $z_2 = a_2 \oplus b_2$ with $(p_{a_1}, p_{a_2}) = (\tfrac{1}{3}, \tfrac{1}{1999})$ and observable $\ell_Z = b_1$ to the same witness chain. At $s_Z = (0, 1)$, independent column priors favor $\ell_Z = 1$ by $9{:}2$, whereas the exact joint posterior favors $\ell_Z = 0$ by $444{:}1$.
+
+In practice, although global witness-check overlap among promoted columns occurs frequently across an $O(d^3)$ spacetime volume, localized multi-bridge collisions that double-spend an active witness defect into the wrong logical class remain infrequent below threshold. Such between-column competition is a primary source of the remaining gap to ideal joint-$XZ$ decoding. Because an unmodified primary decoder on $(D_Z, L_Z)$ accepts only additive per-column weights, a single one-way prior vector cannot jointly penalize competing columns without knowing which paths $s_Z$ favors. Appendix~\ref{app:bsd2p} introduces a two-pass reciprocal extension, \bsdtwop{}, which feeds primary-syndrome beliefs back to $G_X$ to mitigate these conflicts using at most one additional primary decoding pass.
+
+\subsection{The BSD Algorithm}
+\label{subsec:bsd_algo}
+
+We now state the \bsd{} algorithm, which reduces online cross-sector conditioning to $N$ standard damped BP sweeps on $G_X$ followed by closed-form scalar updates on touched bridges. Given a shot syndrome $(s_Z, s_X)$, \bsd{} executes three steps using a persistent primary decoder instance, as illustrated in Fig.~\ref{fig:framework}(b):
+\begin{enumerate}
+    \item \emph{Witness BP:} If $s_X = \bm{0}$, bypass witness BP and proceed directly to Step~3 using the cached quiet baseline priors $p_{\mathrm{quiet}}(u) = p_{\mathrm{cond}}(u; \bm{0})$. Otherwise, run $N$ iterations of damped sum-product BP with damping $\alpha$ strictly on $(D_X^{\mathrm{marg}}, w_{\mathrm{marg}}, s_X)$ to obtain posterior log-odds $\Lambda_X^{(N)}(f; s_X)$ and rescaled, clipped extrinsic log-likelihood ratios
+    \begin{equation}
+    \begin{aligned}
+        \ln C(f; s_X) = \operatorname{clip}\!\Big(&\beta_{\mathrm{cal}}\big[w_{\mathrm{marg}}(f) - \Lambda_X^{(N)}(f; s_X)\big], \\
+        &-L_{\max}, +L_{\max}\Big).
+    \end{aligned}
+        \label{eq:damped_extrinsic}
+    \end{equation}
+    Here the rescaling factor $\beta_{\mathrm{cal}} \in (0, 1]$ tempers overconfident extrinsic beliefs caused by message circulation around residual intra-sector cycles. Clipping at $L_{\max}$ prevents extreme log-odds from saturating the conditioned weights passed to the primary decoder.
+    \item \emph{Bridge folding:} Select updated footprints $F_{\mathrm{upd}}$ where $|\ln C(f; s_X) - \ln C(f; \bm{0})| > \tau_{\mathrm{dirty}}$ for a small work-saving tolerance $\tau_{\mathrm{dirty}}$, and mark incident columns $\Delta U_Z$. Update each touched bridge via Eq.~\eqref{eq:competing_bridge_bayes}, then re-fold each touched column into $p_{\mathrm{cond}}(u; s_X)$ via Eq.~\eqref{eq:exact_tree_prior}.
+    \item \emph{Primary decode:} Update the touched column priors in the primary decoder instance to $p_{\mathrm{cond}}(u; s_X)$, decode the primary syndrome $s_Z$, and reset touched weights to $p_{\mathrm{quiet}}$.
+\end{enumerate}
+
+In practice, \bsd{} separates one-time offline setup from a lightweight online pre-stage. Offline, once per DEM, it precomputes all competing priors $c_j$ of Eq.~\eqref{eq:competing_prior} in $O(|E_{XZ}|)$ total time via associative prefix--suffix XOR scans. It also caches the quiet baseline priors $p_{\mathrm{quiet}}$ at $s_X = \bm{0}$ and initializes a persistent primary decoder instance on $(D_Z, L_Z, p_{\mathrm{quiet}})$. Online, when $s_X \neq \bm{0}$, witness BP runs $N$ iterations on the sparse witness graph $G_X$ in $O(N |F_X|)$ time. Bridge folding then visits only the bridges touching updated columns $\Delta U_Z$, costing $O(\sum_{u \in \Delta U_Z} k_u) \le O(|E_{XZ}|)$ operations. Because the primary graph $(D_Z, L_Z)$ remains fixed across shots, many primary decoders support in-place weight mutation on a persistent decoder instance, making per-shot updates inexpensive. Together, the \bsd{} pre-stage runs in $O(N |F_X| + |E_{XZ}|)$ time, which is linear in the witness-graph and bridge sizes for fixed $N$. Moreover, bounded-iteration witness BP and per-column bridge folding map directly onto parallel FPGA or ASIC hardware.
+
+\subsection{Extension to Heralded Pauli Erasures}
+\label{subsec:erasure_theory}
+
+In erasure-conversion platforms~\cite{wu2022erasure}, heralded erasures across a set of monitored spacetime locations $V_{\mathrm{her}}$ announce four-outcome Pauli errors $\{I, X, Y, Z\}$ alongside unheralded residual depolarizing noise, with binary herald record $s_{\mathrm{her}} \in \{0, 1\}^{|V_{\mathrm{her}}|}$. Standard split erasure decoders fold fired flags only into the primary check graph. This ignores cross-sector correlations carried by residual unheralded errors and by any biased or correlated erasure channels. \bsde{} unifies heralded erasure flags with opposite-sector Bayesian conditioning directly inside the \bsd{} pre-stage.
+
+Let $q_f$ and $c_j$ denote the static witness and competing priors of the unheralded residual DEM. Offline, each erasure site $h \in V_{\mathrm{her}}$ is mapped onto its primary column and opposite-sector footprint $f$ through its four-outcome Pauli probability table $\pi_{zx} \equiv \pi_h(z, x)$ for $(z, x) \in \{0, 1\}^2$, equal to $(\pi_I, \pi_X, \pi_Z, \pi_Y)$ for $(\pi_{00}, \pi_{10}, \pi_{01}, \pi_{11})$ in CSS $Z$-memory, with marginal witness-flip probability $q_{X,h} = \pi_{01} + \pi_{11}$. Online, let $\mathcal{H}_{\mathrm{fired}}(f)$ denote the fired sites on footprint $f$ with $s_{\mathrm{her}}(h) = 1$. Folding their witness-flip probabilities gives the shot-dependent witness footprint prior
+\begin{equation}
+    q_f^{\mathrm{shot}} = q_f \oplus \bigoplus_{h \in \mathcal{H}_{\mathrm{fired}}(f)} q_{X,h},
+    \label{eq:erasure_witness_prior}
+\end{equation}
+with log-odds $w_{\mathrm{marg}}^{\mathrm{shot}}(f) = \ln[(1 - q_f^{\mathrm{shot}})/q_f^{\mathrm{shot}}]$, which vanishes whenever $q_{X,h} = 1/2$. Running the same bounded-iteration witness BP on $(D_X^{\mathrm{marg}}, w_{\mathrm{marg}}^{\mathrm{shot}}, s_X)$ allows the witness graph to attribute opposite-sector defects to heralded erasures rather than residual bridges, yielding $C(f; s_X, s_{\mathrm{her}})$.
+
+Conditioning each fired erasure site $h$ on $C(f; s_X, s_{\mathrm{her}})$ and marginalizing over its witness outcome $x \in \{0, 1\}$ yields the conditioned primary site probability
+\begin{equation}
+    p_{\mathrm{site}}(h) = \frac{\pi_{10} E_h + \pi_{11} O_h}{(\pi_{00} + \pi_{10}) E_h + (\pi_{01} + \pi_{11}) O_h},
+    \label{eq:four_outcome_marg}
+\end{equation}
+where $E_h = 1 - c_{\mathrm{other}}(h) + c_{\mathrm{other}}(h) C(f)$ and $O_h = [1 - c_{\mathrm{other}}(h)] C(f) + c_{\mathrm{other}}(h)$, and $c_{\mathrm{other}}(h)$ is the competing prior of all other errors on footprint $f$ excluding site $h$. Each residual bridge $j \in E_{XZ}(f)$ likewise updates its competing prior in Eq.~\eqref{eq:competing_bridge_bayes} to $c_j^{\mathrm{shot}} = c_j \oplus \bigoplus_{h \in \mathcal{H}_{\mathrm{fired}}(f)} q_{X,h}$. For uniform four-outcome erasures, $\pi_{zx} = 1/4$ and Eq.~\eqref{eq:four_outcome_marg} reduces identically to $p_{\mathrm{site}}(h) = 1/2$, whereas for general biased or correlated four-outcome channels it incorporates opposite-sector evidence into the erased site itself. Folding $p_{\mathrm{site}}(h)$ together with the conditioned residual bridges via Eq.~\eqref{eq:exact_tree_prior} updates $(D_Z, L_Z)$ in place for any primary decoder.
+
+% =============================================================================
+\section{Numerical Results}
+\label{sec:performance}
+% =============================================================================
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig3_surface.pdf}
+    \caption{Decoding performance and runtime on rotated surface codes.
+    (a)~Per-round logical error rate $\varepsilon_L$ of \textsc{MWPM} and \bsd{}+\textsc{MWPM}.
+    (b)~Comparison with \textsc{BeliefMatching} and \textsc{Corr-MWPM}.
+    (c)~Median per-shot runtime versus code distance $d$ at $p = 2\times 10^{-3}$.
+    (d)~Median per-shot runtime versus physical error rate $p$ at $d = 11$.
+    \bsd{}+\textsc{MWPM} generally achieves the lowest measured logical error rate across the tested code distances and physical error rates.
+    The logical error reduction relative to \textsc{MWPM} grows with code distance.
+    At $p = 0.1\%$ ($0.2\%$), it increases from approximately $3.8\times$ ($2.8\times$) at $d = 7$ to $9.9\times$ ($12.6\times$) at $d = 13$.}
+    \label{fig:surface}
+\end{figure*}
+
+\subsection{Simulation Setup}
+\label{subsec:setup}
+
+To demonstrate the generality of \bsd{}, we apply the same three-step pre-stage across four circuit regimes and five distinct primary decoders: blossom matching~\cite{higgott2025sparse} (\textsc{MWPM}), three-colorable M\"obius matching~\cite{sahay2022mobius,gidney2023new} (\textsc{Chromobius}), best-first search~\cite{beni2025tesseract} (\textsc{Tesseract}), disordered-memory ensemble BP~\cite{muller2025improved} (\textsc{Relay-BP}), and ordered-statistics post-processing~\cite{panteleev2021degenerate,roffe2020decoding} (\textsc{BP+OSD+CS-10}). All circuits implement $Z$-memory under circuit-level uniform depolarizing noise, alongside mixed heralded Pauli erasures in Sec.~\ref{subsec:erasure_results}, and all primary and baseline decoders use their published configurations. Because \textsc{PyMatching}, \textsc{Chromobius}, \textsc{Tesseract}, and \textsc{Relay-BP} do not natively expose per-shot weight updates, we modify their implementations to support in-place weight mutation on persistent graphs, while \textsc{BP+OSD+CS-10} uses native channel-probability updates. We implement the \bsd{} witness pre-stage in Rust with Python bindings, and measure runtimes as single-threaded per-shot medians on an AMD EPYC 9755 core, excluding offline setup.
+
+For each distance-$d$ code, we simulate $r = d$ rounds of memory and count any mispredicted logical observable or invalid correction as a logical error with rate $P_L$. We report the equivalent per-round logical error rate
+\begin{equation}
+    \varepsilon_L = 1 - (1 - P_L)^{1/r},
+    \label{eq:eps_l}
+\end{equation}
+with shaded bands showing binomial likelihood sets at maximum-likelihood factor $\mathrm{MLF} = 1000$~\cite{gidney2021stim}, which indicate the statistical uncertainty.
+
+Across all simulations, we fix the \bsd{} pre-stage parameters to half-damping $\alpha = 0.5$, cavity clip $L_{\max} = 12.0$, update threshold $\tau_{\mathrm{dirty}} = 0.05$, and rescaling $\beta_{\mathrm{cal}} = 1.0$ for topological codes and $\beta_{\mathrm{cal}} = 0.8$ for BB codes. In choosing the iteration count $N$, we find that witness BP on the compressed graph $G_X$ converges faster and more stably than joint BP on the full joint-$XZ$ DEM by avoiding inter-sector short cycles and primary-syndrome double-counting. We therefore fix $N = 10$ empirically across all experiments.
+
+\subsection{Surface Codes}
+\label{subsec:surface}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig4_color.pdf}
+    \caption{Decoding performance and runtime on 2D triangular color codes. (a)~Per-round logical error rate $\varepsilon_L$ of \textsc{Chromobius} and \bsd{}+\textsc{Chromobius}. (b)~Comparison of \textsc{Split-Tesseract}, \bsd{}+\textsc{Tesseract}, and \textsc{Full-Tesseract} (up to $d = 11$). (c)~Median per-shot runtime versus code distance at $p = 2\times 10^{-3}$. (d)~Median per-shot runtime versus physical error rate $p$ at $d = 11$.
+    \bsd{} reduces the logical error rates of \textsc{Chromobius} and \textsc{Split-Tesseract} by nearly an order of magnitude, with reductions of $8.3\times$ and $6.5\times$, respectively, at $d=13$ and $p=0.1\%$.
+    \bsd{}+\textsc{Tesseract} achieves accuracy comparable to \textsc{Full-Tesseract} at $d=11$ and $p=0.2\%$, while maintaining a roughly two-order-of-magnitude advantage in median decoding time across $d=7$--$17$.}
+    \label{fig:color}
+\end{figure*}
+
+We evaluate rotated surface-code circuits~\cite{gidney2021stim} paired with \textsc{MWPM}~\cite{higgott2025sparse} as the primary decoder. We compare \bsd{}+\textsc{MWPM} against two state-of-the-art MWPM-based correlated decoders for the surface code: \textsc{BeliefMatching}~\cite{higgott2023improved} and two-pass correlated matching (\textsc{Corr-MWPM})~\cite{fowler2013optimal,higgott2025sparse}. For \textsc{BeliefMatching}, we use the open-source implementation~\cite{beliefmatchingrepo}, which runs up to $20$ undamped parallel product-sum BP iterations on the full DEM, returning directly upon syndrome satisfaction and reweighting the matching graph with BP posteriors otherwise. For \textsc{Corr-MWPM}, we use the open-source correlated matching implementation in \textsc{PyMatching}~\cite{pymatchingrepo}.
+
+As shown in Fig.~\ref{fig:surface}(a), \bsd{} improves the threshold and widens its sub-threshold advantage over \textsc{MWPM} with code distance, lowering the logical error rate at $p = 10^{-3}$ by ${\sim}5.4\times$ at $d = 9$ and ${\sim}9.8\times$ at $d = 11$, and by ${\sim}12.6\times$ at $d = 13$ and $p = 2\times 10^{-3}$. Figure~\ref{fig:surface}(b) further shows that \bsd{} outperforms both \textsc{BeliefMatching} and \textsc{Corr-MWPM} below threshold. Relative to \textsc{Corr-MWPM}, witness conditioning passes soft beliefs rather than hard first-pass decisions, avoiding hard-commitment errors. Relative to \textsc{BeliefMatching}, which runs BP on the full coupled $XZ$ hypergraph and passes full posteriors into matching, \bsd{} avoids both inter-sector four-cycle non-convergence and primary-syndrome double-counting.
+
+Figures~\ref{fig:surface}(c) and~\ref{fig:surface}(d) compare single-threaded median runtimes across distance and error rate. For a fair runtime comparison, we reimplement \textsc{BeliefMatching} with the same Rust BP engine and in-place weight mutation on a persistent matching graph. Even with this shared backend, \bsd{} runs more than an order of magnitude faster than \textsc{BeliefMatching} at larger distances. This speedup stems from running BP on the reduced single-sector witness Tanner graph $G_X$ with faster convergence in $N = 10$ fixed iterations, together with sparse in-place prior updates. Relative to pure \textsc{MWPM}, the single-threaded software gap arises because the fixed-iteration witness BP pass dominates the pre-stage cost, which also keeps \bsd{} runtime nearly flat across $p$. Bounded-iteration synchronous BP on sparse Tanner graphs maps directly to parallel FPGA or ASIC hardware, as demonstrated for real-time \textsc{Relay-BP}~\cite{maurer2025fpga}. Implementing the \bsd{} pre-stage in hardware can therefore substantially reduce this overhead and pair with \textsc{MWPM} for real-time correlated decoding.
+
+\subsection{Color Codes}
+\label{subsec:color}
+
+We evaluate superdense 2D triangular color-code circuits~\cite{gidney2023new,lee2025color} using two primary decoders: matching-based \textsc{Chromobius}~\cite{sahay2022mobius,gidney2023new} and search-based \textsc{Tesseract}~\cite{beni2025tesseract}. We use the open-source \textsc{Chromobius}~\cite{chromobiusrepo} and \textsc{Tesseract}~\cite{tesseractrepo} implementations. All \textsc{Tesseract} variants use the published short-beam configuration with beam cutoff $15$, priority-queue limit $2\times 10^5$, beam climbing enabled, and $16$ randomized detector orderings, applied to the primary $Z$-sector DEM in \textsc{Split-Tesseract} and \bsd{}+\textsc{Tesseract} and to the full joint-$XZ$ DEM in \textsc{Full-Tesseract}.
+
+Figure~\ref{fig:color}(a) pairs \bsd{} with \textsc{Chromobius}, strictly preserving the three-colorable matching graph required by the decoder. Witness conditioning improves the threshold and widens its sub-threshold advantage with code distance, reaching ${\sim}8.3\times$ at $d = 13$ and $p = 10^{-3}$. Figure~\ref{fig:color}(b) compares \bsd{}+\textsc{Tesseract} against both \textsc{Split-Tesseract} and monolithic \textsc{Full-Tesseract}. \bsd{}+\textsc{Tesseract} lowers logical error rates over \textsc{Split-Tesseract} by ${\sim}6.5\times$ at $d = 13$ and $p = 10^{-3}$. Crucially, it achieves accuracy comparable to monolithic \textsc{Full-Tesseract}, tracking it closely at small distances, matching it at $d = 11$ and $p = 2\times 10^{-3}$, and surpassing it at higher error rates under the same search budget.
+
+Figures~\ref{fig:color}(c) and~\ref{fig:color}(d) compare single-threaded median runtimes across distance and error rate. Because \bsd{} keeps the search strictly within a single stabilizer sector, \bsd{}+\textsc{Tesseract} incurs almost no runtime overhead over \textsc{Split-Tesseract}. In contrast, monolithic \textsc{Full-Tesseract} must search the much larger joint-$XZ$ space, running roughly two orders of magnitude slower than \bsd{}+\textsc{Tesseract} across $d = 7\text{--}17$ and reaching several seconds per shot at larger code distances and error rates. Together, these results establish \bsd{}+\textsc{Tesseract} as a practical replacement for \textsc{Full-Tesseract}, delivering comparable accuracy at substantially lower runtime.
+
+\subsection{Bivariate Bicycle Codes}
+\label{subsec:bb}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig5_bb.pdf}
+    \caption{Decoding performance and runtime across $[\![72,12,6]\!]$ (BB72), $[\![144,12,12]\!]$ (BB144), and $[\![288,12,18]\!]$ (BB288) bivariate bicycle codes. (a)~\textsc{Relay-BP} (\textsc{Split-Relay}) and \bsd{}+\textsc{Relay-BP} (\textsc{BSD+Relay}), compared against monolithic \textsc{XYZ-Relay-BP} (\textsc{XYZ-Relay}). (b)~Product-sum \textsc{BP+OSD+CS-10} (\textsc{BP+OSD}) with and without \bsd{}. (c)~Median per-shot runtime across BB72, BB144, and BB288 at $p = 2\times 10^{-3}$. (d)~Median per-shot runtime versus physical error rate $p$ on $[\![144,12,12]\!]$.
+    \bsd{} lowers logical error rates across all three BB codes, with approximately $10.7\times$ and $7.2\times$ reductions relative to standalone \textsc{Relay-BP} and \textsc{BP+OSD}, respectively, on BB144 at $p=0.2\%$.
+    \bsd{}+\textsc{Relay-BP} also improves both accuracy and speed relative to joint \textsc{XYZ-Relay-BP}, as illustrated by approximately $2.7\times$ lower logical error rate and $47\times$ lower median runtime on BB144 at $p=0.2\%$.}
+    \label{fig:bb}
+\end{figure*}
+
+We evaluate \bsd{} on three representative bivariate bicycle (BB) codes~\cite{bravyi2024high}, with BB72 and BB144 sharing one topological order and BB288 realizing another~\cite{Chen25}.
+On their depth-7 syndrome-extraction circuits, we benchmark \textsc{Relay-BP}~\cite{muller2025improved} and \textsc{BP+OSD+CS-10}~\cite{panteleev2021degenerate,roffe2020decoding} with and without \bsd{}, using monolithic \textsc{XYZ-Relay-BP} on the full joint-$XZ$ DEM as a baseline.
+For \textsc{Relay-BP} and \textsc{XYZ-Relay-BP}, we use the open-source implementation~\cite{relayrepo} in its published configuration with $80$ min-sum pre-iterations at memory strength $\gamma_0 = 0.125$ and up to $600$ relay legs of $60$ iterations stopping after $5$ converged solutions, with disorder intervals $[-0.24, 0.66]$ on BB72 and BB144 and $[-0.161, 0.815]$ on BB288. For \textsc{BP+OSD+CS-10}, we use the open-source \textsc{LDPC} implementation~\cite{ldpcrepo} with up to $100$ product-sum BP iterations followed by order-$10$ combination-sweep OSD.
+
+As shown in Figs.~\ref{fig:bb}(a) and~\ref{fig:bb}(b), witness conditioning improves both primary decoders across every code distance. On $[\![144,12,12]\!]$ at $p = 2\times 10^{-3}$, \bsd{} reduces logical error rates by ${\sim}10.7\times$ with \textsc{Relay-BP} and by ${\sim}7.2\times$ with \textsc{BP+OSD+CS-10}, and reaches a ${\sim}51\times$ reduction with \textsc{Relay-BP} on $[\![288,12,18]\!]$ at $p = 5\times 10^{-3}$. Because inter-sector short cycles drive rapid non-convergence on the joint graph, \bsd{}+\textsc{Relay-BP} also outperforms \textsc{XYZ-Relay-BP} across every code in Fig.~\ref{fig:bb}(a), with the gap widening sharply at larger code distances and higher error rates.
+
+Figures~\ref{fig:bb}(c) and~\ref{fig:bb}(d) compare single-threaded median runtimes across code distance and error rate. Because sharper conditioned priors guide iterative convergence and reduce post-processing, \bsd{} incurs negligible overhead and even speeds up both \textsc{Relay-BP} and \textsc{BP+OSD+CS-10} at higher error rates, while running one to two orders of magnitude faster than monolithic \textsc{XYZ-Relay-BP}. Combining substantial logical error suppression with negligible runtime overhead makes \bsd{}+\textsc{Relay-BP} a promising low-overhead enhancement over standalone \textsc{Relay-BP} for reducing logical error rates further.
+
+\subsection{Heralded Pauli Erasures}
+\label{subsec:erasure_results}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figC1_erasure.pdf}
+    \caption{Logical error rate benchmarks of \bsde{} under the erasure-conversion parametrization $(p, R_e)$ on rotated surface codes, comparing herald-blind static \textsc{MWPM}, flag-aware \textsc{Split-Erasure MWPM}, and \bsde{}+\textsc{MWPM}. (a)~High-conversion uniform erasures ($R_e = 0.98$). (b)~Partial-conversion uniform erasures ($R_e = 0.50$). (c)~Synthetic $I/Y$-biased four-outcome heralded erasures ($R_e = 0.98$, $\eta = 10$).
+    Below threshold, \bsde{} further lowers logical error rates relative to flag-aware \textsc{Split-Erasure MWPM}, with gains generally increasing as the physical error rate decreases and code distance increases, especially for $I/Y$-biased erasures.}
+    \label{fig:erasure}
+\end{figure*}
+
+Figure~\ref{fig:erasure} evaluates \bsde{} paired with \textsc{MWPM} on rotated surface codes~\cite{wu2022erasure,sahay2023high,chang2025surface} under mixed heralded two-qubit gate erasures (rate $R_e p$) and unheralded depolarizing noise (rate $(1 - R_e)p$). We compare against herald-blind static \textsc{MWPM} and flag-aware \textsc{Split-Erasure MWPM}, which folds fired erasure flags into the primary graph without opposite-sector conditioning. Under high-conversion uniform erasures ($R_e = 0.98$, $\pi_{zx} = 1/4$) in Fig.~\ref{fig:erasure}(a), both flag-aware decoders outperform herald-blind \textsc{MWPM} by orders of magnitude and agree closely near threshold. Deep below threshold at larger code distances, however, unheralded Pauli noise takes over because $(d + 1)/2$ Pauli errors suffice to cause a logical error compared with $d$ erasures. In this residual-Pauli regime, \bsde{} pulls ahead of \textsc{Split-Erasure MWPM}, opening a ${\sim}2\text{--}4\times$ lead at $d = 9$. Under partial conversion ($R_e = 0.50$) in Fig.~\ref{fig:erasure}(b), unheralded Pauli noise introduces strong cross-sector correlations across the full sweep. Here \bsde{} improves the threshold and lowers logical error rates across all distances, reaching a ${\sim}4.4\times$ reduction at $d = 9$ and $p = 6\times 10^{-3}$.
+
+Finally, Fig.~\ref{fig:erasure}(c) tests Eq.~\eqref{eq:four_outcome_marg} on a synthetic post-$\mathrm{CX}$ four-outcome erasure channel at $R_e = 0.98$ with $I/Y$ bias $\eta = 10$, where $\pi_I = \pi_Y = \eta/[2(\eta + 1)]$ and $\pi_X = \pi_Z = 1/[2(\eta + 1)]$. Because every single-sector marginal remains $1/2$, \textsc{Split-Erasure MWPM} cannot exploit the $I/Y$ correlation, whereas conditioning each erased site on the opposite-sector witness via Eq.~\eqref{eq:four_outcome_marg} improves the threshold and suppresses sub-threshold logical error rates by more than an order of magnitude at $d = 9$.
+
+% =============================================================================
+\section{Discussion}
+\label{sec:discussion}
+% =============================================================================
+
+Bayesian sector decoupling reduces logical error rates by roughly an order of magnitude in representative topological and qLDPC benchmarks. A common conditioning rule produces these gains across distinct primary decoders while preserving their decoding graphs. Proposition~\ref{prop:bridge_identity} gives exact bridge marginals from exact witness-footprint posteriors on arbitrary witness graphs. Each footprint posterior captures all witness-syndrome information needed for an individual bridge's conditional marginal, with the competing prior accounting for all other mechanisms sharing that footprint. \bsd{} estimates these posteriors by soft witness BP and folds the resulting extrinsic bridge probabilities into primary-column priors, allowing the primary decoder to use cross-sector evidence on its existing graph. This decoupled design avoids inter-sector four-cycles, hard-commitment errors, and primary-syndrome double-counting.
+
+Across our benchmarks, one fixed pre-stage delivers consistent gains in every regime. On rotated surface codes, \bsd{}+\textsc{MWPM} outperforms both \textsc{Corr-MWPM} and \textsc{BeliefMatching}. On 2D color codes, \bsd{}+\textsc{Tesseract} provides a practical replacement for costly monolithic \textsc{Full-Tesseract}, delivering comparable accuracy with almost no runtime overhead over \textsc{Split-Tesseract}. On BB qLDPC codes, \bsd{}+\textsc{Relay-BP} serves as a low-overhead enhancement over standalone \textsc{Relay-BP} while avoiding the non-convergence of monolithic \textsc{XYZ-Relay-BP} at larger code distances. The same conditioning rule also extends naturally to heralded Pauli erasures via \bsde{}, unifying erasure flags with cross-sector witness inference.
+
+Beyond accuracy gains, fixed-iteration witness inference provides bounded spatiotemporal locality and parallel hardware compatibility. In each synchronous BP iteration on $G_X$, messages propagate only between adjacent footprints and witness checks. After $N$ matched quiet and online iterations from syndrome-independent initialization, the extrinsic belief $C(f; s_X)$ depends only on witness checks within bipartite graph distance $2N - 1$ of footprint $f$ on $G_X$. Because each circuit-level error spans only a small number of syndrome rounds, this bounded graph radius ensures a finite temporal lookahead even for spatially non-local qLDPC codes. Computing $p_{\mathrm{cond}}(u)$ thus requires only a fixed number of future witness rounds, supporting bounded-depth sliding windows independent of total circuit duration~\cite{skoric2023parallel,paler2023pipelined,gong2024toward}. Moreover, because bounded-iteration synchronous BP on sparse Tanner graphs maps directly to parallel FPGA or ASIC hardware, hardware acceleration can substantially reduce the software pre-stage overhead observed with fast matching decoders such as \textsc{MWPM} and \textsc{Chromobius}. Key future directions include hardware \bsd{} accelerators, integration into windowed streaming architectures, and extensions to biased-noise, non-CSS, and fault-tolerant logical-gate circuits.
+
+\begin{acknowledgments}
+We thank Gilad Kishony for bringing flagged spatial Hadamard circuit decoding to our attention. We used AI tools to assist with software development and manuscript preparation. The authors conceived the core ideas, directed the research, and take full responsibility for the content. This work is supported by the Strategic Priority Research Program of Chinese Academy of Sciences (Grant No.~XDB1680000) and the National Natural Science Foundation of China (Grant No.~12675032).
+\end{acknowledgments}
+
+\section*{Data Availability}
+Code implementing the \bsd{} package, the collected simulation statistics, and the scripts used to generate the figures are available at \url{https://github.com/inmzhang/bsd-paper}.
+
+% =============================================================================
+\appendix
+% =============================================================================
+
+\section{Two-Pass Reciprocal Conditioning (BSD-2P)}
+\label{app:bsd2p}
+% =============================================================================
+
+As shown in Sec.~\ref{subsec:theory}, independent column priors omit negative pairwise correlations among bridges sharing an active witness defect [Eq.~\eqref{eq:pair_cross_ratio}, Fig.~\ref{fig:framework}(c)]. To mitigate these multi-bridge conflicts, we propose \emph{two-pass \textup{\bsd{}}} (\bsdtwop{}). Whenever the first-pass solution activates witness-promoted columns that compete for a shared witness check, \bsdtwop{} feeds primary-syndrome evidence back through the witness graph ($Z \to X \to Z$) to downweight double-spent bridges and propose an alternative representative. Any logical disagreement between the two passes is then resolved by a joint witness-clamped score that directly penalizes bridge double-spending. Concretely, \bsdtwop{} executes three steps on a shot $(s_Z, s_X)$:
+\begin{enumerate}
+    \item \emph{Pass~1 (\textup{\bsd{}}):} Run \bsd{} (Sec.~\ref{subsec:bsd_algo}) to obtain $\hat{\bm{e}}_Z^{(1)}$ under priors $p_{\mathrm{cond}}^{(1)}(u)$. Return $\hat{\bm{e}}_Z^{(1)}$ immediately if all active columns promoted by $s_X$ have pairwise disjoint witness supports.
+    \item \emph{Pass~2 (reciprocal conditioning):} On triggered shots, apply the \bsd{} conditioning rule in reverse on $(D_Z, p_{\mathrm{cond}}^{(1)}, s_Z)$ to update the witness priors $q^{\mathrm{fed}}$ on $G_X$, then run \bsd{} conditioning forward on $(G_X, q^{\mathrm{fed}}, s_X)$ to obtain refined priors $p_{\mathrm{cond}}^{(2)}(u)$. When exporting $p_{\mathrm{cond}}^{(2)}(u)$, exclude the direct contribution of $u$'s own primary checks $S_Z(u)$ from the final witness-check message so a primary check cannot double-count itself across an inter-sector four-cycle [Fig.~\ref{fig:framework}(a)]. Solving $(D_Z, L_Z, p_{\mathrm{cond}}^{(2)})$ yields $\hat{\bm{e}}_Z^{(2)}$.
+    \item \emph{Clamped-witness selection:} Return $\hat{\bm{e}}_Z^{(1)}$ if $L_Z \hat{\bm{e}}_Z^{(2)} = L_Z \hat{\bm{e}}_Z^{(1)}$. Otherwise, score each candidate representative $\bm{e}_Z \in \{\hat{\bm{e}}_Z^{(1)}, \hat{\bm{e}}_Z^{(2)}\}$ by its joint probability
+    \begin{equation}
+        P(\bm{e}_Z, s_X) = \sum_{\bm{e} \in \mathbb{F}_2^M}\! P(\bm{e})\,\mathbb{I}[D_{V_X}\bm{e} = s_X]\,\mathbb{I}[B\bm{e} = \bm{e}_Z],
+        \label{eq:clamped_partition}
+    \end{equation}
+    where $B$ maps primitive DEM errors $\bm{e}$ to primary column parities. Clamping mechanisms in inactive columns to zero, we evaluate $\ln P(\bm{e}_Z, s_X)$ via the Bethe approximation $\ln \hat{P}_{\mathrm{Bethe}}(\bm{e}_Z, s_X)$~\cite{yedidia2005constructing} from BP marginals and select $\hat{\bm{e}}_Z = \operatorname*{arg\,max}_{k \in \{1, 2\}} \ln \hat{P}_{\mathrm{Bethe}}(\hat{\bm{e}}_Z^{(k)}, s_X)$.
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figA1_bsd2p.pdf}
+    \caption{Comparison of \bsd{}+\textsc{Tesseract}, \bsdtwop{}+\textsc{Tesseract}, and \textsc{Full-Tesseract} on 2D color codes.}
+    \label{fig:bsd2p}
+\end{figure}
+
+Figure~\ref{fig:bsd2p} compares \bsdtwop{}+\textsc{Tesseract} against \bsd{}+\textsc{Tesseract} and monolithic \textsc{Full-Tesseract} on the 2D triangular color-code circuits of Sec.~\ref{subsec:color}. Across all code distances, \bsdtwop{} further suppresses logical error rates below \bsd{}, with the reduction generally increasing with $d$ up to ${\sim}1.4\times$ at $d = 11$. This closes roughly half of the remaining sub-threshold gap to \textsc{Full-Tesseract}, while outperforming \textsc{Full-Tesseract} at higher error rates where joint-$XZ$ search degrades. In runtime, executing a second pass on conflict-triggered shots incurs a higher runtime overhead relative to single-pass \bsd{}, while remaining more than an order of magnitude faster than \textsc{Full-Tesseract}. Remaining correlation-limited failures arise from symmetric primary ties or higher-order multi-bridge loops, pointing to multi-round damping or local cluster conditioning in future work.
+
+% =============================================================================
+\section{Flag-Conditioned Spatial Hadamard Decoding}
+\label{app:spatial_hadamard}
+% =============================================================================
+
+The all-flag diagonal-schedule spatial Hadamard circuits of Ref.~\cite{kishony2026diagonal} measure stretched stabilizers across the seam between two rotated surface-code cubes and add ancilla flag checks to catch hook errors. Although these circuits achieve full code distance $d$ under optimal decoding, exposing the flag checks creates multi-sector hyperedges that break standard matching graphs. For this circuit family, projecting out the flag detectors leaves a graphlike primary sector, allowing \bsd{} to process the flags without altering the primary matching structure. We place every flag detector alongside the opposite stabilizer sector in the witness graph $G_X$ and keep all errors with primary-sector degree at most two undecomposed. Witness BP then processes the flag and opposite-sector syndromes jointly and updates the primary edge weights per shot using the fixed parameters of Sec.~\ref{subsec:setup}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figB1_spatial_hadamard.pdf}
+    \caption{Logical error rate $P_L$ under interface-only noise on the all-flag diagonal-schedule spatial Hadamard circuits of Ref.~\cite{kishony2026diagonal} across $d = 3, 5, 7, 9$ and $p \in [10^{-4}, 10^{-2}]$, comparing \textsc{MWPM}, \textsc{Corr-MWPM}, \bsd{}+\textsc{MWPM}, and \textsc{Tesseract}. Faint dotted lines show power-law fits to the lowest three error rates of each curve, and the inset plots the fitted effective distance $d_{\mathrm{eff}}$ versus code distance $d$.}
+    \label{fig:spatial_hadamard}
+\end{figure}
+
+Figure~\ref{fig:spatial_hadamard} compares paired simulations of \textsc{MWPM}, \textsc{Corr-MWPM}, and \bsd{}+\allowbreak\textsc{MWPM} against the \textsc{Tesseract} results of Ref.~\cite{kishony2026diagonal} under interface-only noise across $d = 3, 5, 7, 9$ and $p \in [10^{-4}, 10^{-2}]$. Our simulations reproduce the \textsc{MWPM} and \textsc{Corr-MWPM} curves of Ref.~\cite{kishony2026diagonal} within sampling uncertainty. Both matching baselines lose distance because decomposing flag hyperedges creates matching shortcuts, plateauing near $d_{\mathrm{eff}} \approx 3$ through $d = 7$ and reaching only $d_{\mathrm{eff}} \approx 5$ at $d = 9$. In contrast, \bsd{}+\allowbreak\textsc{MWPM} tracks \textsc{Tesseract} closely across all four distances. The fitted effective distances are $d_{\mathrm{eff}} = 2.88$, $4.60$, $7.24$, and $9.50$ at $d = 3, 5, 7, 9$, compared with $2.91$, $4.88$, $7.35$, and $9.51$ for \textsc{Tesseract}.
+
+Exhaustive low-weight testing clarifies the slight softening at $d = 5$. At $d = 3$, \bsd{}+\allowbreak\textsc{MWPM} corrects every single interface error. At $d = 5$, twelve rare weight-two pairs trigger a witness-BP trapping set across a quiet witness check. This suppresses the exact $O(p^2)$ failure coefficient by more than three orders of magnitude relative to \textsc{MWPM} and \textsc{Corr-MWPM}. Consequently, the $d = 5$ curve bends only slightly near $p = 10^{-4}$ while remaining two orders of magnitude below \textsc{MWPM}. In these circuits, absorbing flag checks into the witness graph keeps the primary matching problem viable while preserving practical full-distance scaling.
+
+\vspace{0pt plus 1fill}
+
+\bibliography{refs}
+
+\end{document}

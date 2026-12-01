@@ -1,0 +1,183 @@
+diff --git a/src/pymatching/sparse_blossom/driver/user_graph.h b/src/pymatching/sparse_blossom/driver/user_graph.h
+index 4fedb99..ec0a09f 100644
+--- a/src/pymatching/sparse_blossom/driver/user_graph.h
++++ b/src/pymatching/sparse_blossom/driver/user_graph.h
+@@ -131,6 +131,143 @@ class UserGraph {
+     size_t _num_observables;
+     bool _mwpm_needs_updating;
+     bool _all_edges_have_error_probabilities;
++    std::vector<UserEdge*> _indexed_edges;
++    struct DirectEdgeSlot {
++        size_t u, v;
++        size_t ku_f, kv_f;
++        size_t ku_s, kv_s;
++        bool is_boundary;
++        bool valid;
++    };
++    std::vector<DirectEdgeSlot> _direct_slots;
++    bool _direct_slots_ready = false;
++    bool _direct_slots_have_search = false;
++    double _direct_half_norm = 0.0;
++
++    void _build_direct_slots(bool with_search) {
++        _direct_slots.clear();
++        _direct_slots.resize(_indexed_edges.size(), {0, 0, 0, 0, 0, 0, false, false});
++        auto& fg = _mwpm.flooder.graph;
++        auto& sg = _mwpm.search_flooder.graph;
++        const bool has_s = with_search && (sg.nodes.size() == fg.nodes.size());
++        _direct_half_norm = fg.normalising_constant * 0.5;
++        for (size_t idx = 0; idx < _indexed_edges.size(); ++idx) {
++            const UserEdge* e = _indexed_edges[idx];
++            bool b1 = is_boundary_node(e->node1);
++            bool b2 = is_boundary_node(e->node2);
++            if (b1 && b2) continue;
++            DirectEdgeSlot sl{0, 0, 0, 0, 0, 0, false, false};
++            if (b1 || b2) {
++                size_t u = b2 ? e->node1 : e->node2;
++                if (u >= fg.nodes.size()) continue;
++                auto& fn = fg.nodes[u];
++                if (fn.neighbors.empty() || fn.neighbors[0] != nullptr) continue;
++                sl.u = u;
++                sl.ku_f = 0;
++                sl.is_boundary = true;
++                if (has_s) {
++                    auto& sn = sg.nodes[u];
++                    if (sn.neighbors.empty() || sn.neighbors[0] != nullptr) continue;
++                    sl.ku_s = 0;
++                }
++                sl.valid = true;
++            } else {
++                size_t u = e->node1, v = e->node2;
++                if (u == v || u >= fg.nodes.size() || v >= fg.nodes.size()) continue;
++                auto& fnu = fg.nodes[u];
++                auto& fnv = fg.nodes[v];
++                size_t ku = SIZE_MAX, kv = SIZE_MAX;
++                for (size_t k = 0; k < fnu.neighbors.size(); ++k) {
++                    if (fnu.neighbors[k] == &fnv) { ku = k; break; }
++                }
++                for (size_t k = 0; k < fnv.neighbors.size(); ++k) {
++                    if (fnv.neighbors[k] == &fnu) { kv = k; break; }
++                }
++                if (ku == SIZE_MAX || kv == SIZE_MAX) continue;
++                sl.u = u; sl.v = v; sl.ku_f = ku; sl.kv_f = kv;
++                if (has_s) {
++                    auto& snu = sg.nodes[u];
++                    auto& snv = sg.nodes[v];
++                    size_t kus = SIZE_MAX, kvs = SIZE_MAX;
++                    for (size_t k = 0; k < snu.neighbors.size(); ++k) {
++                        if (snu.neighbors[k] == &snv) { kus = k; break; }
++                    }
++                    for (size_t k = 0; k < snv.neighbors.size(); ++k) {
++                        if (snv.neighbors[k] == &snu) { kvs = k; break; }
++                    }
++                    if (kus == SIZE_MAX || kvs == SIZE_MAX) continue;
++                    sl.ku_s = kus; sl.kv_s = kvs;
++                }
++                sl.valid = true;
++            }
++            _direct_slots[idx] = sl;
++        }
++        _direct_slots_have_search = has_s;
++        _direct_slots_ready = true;
++    }
++
++   public:
++    void set_edge_weights_by_index(const int64_t* indices, const double* weights, size_t count) {
++        if (_indexed_edges.size() != edges.size()) {
++            _indexed_edges.clear();
++            _indexed_edges.reserve(edges.size());
++            for (auto& e : edges) _indexed_edges.push_back(&e);
++            _direct_slots_ready = false;
++        }
++        bool can_direct = (!_mwpm_needs_updating) &&
++                          (_mwpm.flooder.graph.nodes.size() == nodes.size()) &&
++                          (_mwpm.flooder.graph.negative_weight_sum == 0) &&
++                          (_mwpm.flooder.graph.normalising_constant > 0.0);
++        if (can_direct) {
++            bool cur_has_search = (_mwpm.search_flooder.graph.nodes.size() == _mwpm.flooder.graph.nodes.size());
++            if (!_direct_slots_ready || (_direct_slots_have_search != cur_has_search)) {
++                _build_direct_slots(cur_has_search);
++            }
++            const double half_norm = _direct_half_norm;
++            const double max_w = static_cast<double>(pm::MAX_USER_EDGE_WEIGHT) * 4.0;
++            for (size_t k = 0; k < count; ++k) {
++                size_t idx = static_cast<size_t>(indices[k]);
++                double w = weights[k];
++                if (idx >= _indexed_edges.size() || !_direct_slots[idx].valid || w < 0.0 || (w * half_norm) > max_w) {
++                    can_direct = false;
++                    break;
++                }
++            }
++            if (can_direct) {
++                auto& fg = _mwpm.flooder.graph;
++                auto& sg = _mwpm.search_flooder.graph;
++                const bool has_s = _direct_slots_have_search;
++                for (size_t k = 0; k < count; ++k) {
++                    size_t idx = static_cast<size_t>(indices[k]);
++                    double w = weights[k];
++                    _indexed_edges[idx]->weight = w;
++                    pm::weight_int wi = static_cast<pm::weight_int>(std::llround(w * half_norm)) * 2;
++                    const auto& sl = _direct_slots[idx];
++                    fg.nodes[sl.u].neighbor_weights[sl.ku_f] = wi;
++                    if (!sl.is_boundary) {
++                        fg.nodes[sl.v].neighbor_weights[sl.kv_f] = wi;
++                    }
++                    if (has_s) {
++                        sg.nodes[sl.u].neighbor_weights[sl.ku_s] = wi;
++                        if (!sl.is_boundary) {
++                            sg.nodes[sl.v].neighbor_weights[sl.kv_s] = wi;
++                        }
++                    }
++                }
++                return;
++            }
++        }
++        for (size_t k = 0; k < count; ++k) {
++            size_t idx = static_cast<size_t>(indices[k]);
++            if (idx < _indexed_edges.size()) {
++                _indexed_edges[idx]->weight = weights[k];
++            }
++        }
++        _mwpm_needs_updating = true;
++        _direct_slots_ready = false;
++    }
++
++   private:
+ };
+ 
+ double to_weight_for_correlations(double probability);
+diff --git a/src/pymatching/sparse_blossom/driver/user_graph.pybind.cc b/src/pymatching/sparse_blossom/driver/user_graph.pybind.cc
+index 7b227e5..27bb291 100644
+--- a/src/pymatching/sparse_blossom/driver/user_graph.pybind.cc
++++ b/src/pymatching/sparse_blossom/driver/user_graph.pybind.cc
+@@ -15,6 +15,7 @@
+ #include "pymatching/sparse_blossom/driver/user_graph.pybind.h"
+ 
+ #include "pybind11/pybind11.h"
++#include "pybind11/numpy.h"
+ #include "pymatching/sparse_blossom/driver/mwpm_decoding.h"
+ #include "pymatching/sparse_blossom/driver/user_graph.h"
+ #include "stim.h"
+@@ -88,6 +89,22 @@ void pm_pybind::pybind_user_graph_methods(py::module &m, py::class_<pm::UserGrap
+     g.def(py::init<>());
+     g.def(py::init<size_t>(), "num_nodes"_a);
+     g.def(py::init<size_t, size_t>(), "num_nodes"_a, "num_fault_ids"_a);
++    g.def(
++        "set_edge_weights_by_index",
++        [](pm::UserGraph &self,
++           py::array_t<int64_t, py::array::c_style | py::array::forcecast> indices,
++           py::array_t<double, py::array::c_style | py::array::forcecast> weights) {
++            auto idx_buf = indices.request();
++            auto w_buf = weights.request();
++            if (idx_buf.size != w_buf.size)
++                throw std::invalid_argument("indices and weights must have identical length");
++            self.set_edge_weights_by_index(
++                static_cast<const int64_t*>(idx_buf.ptr),
++                static_cast<const double*>(w_buf.ptr),
++                static_cast<size_t>(idx_buf.size));
++        },
++        "indices"_a,
++        "weights"_a);
+     g.def(
+         "add_edge",
+         [](pm::UserGraph &self,

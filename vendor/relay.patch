@@ -1,0 +1,62 @@
+diff --git a/crates/relay_bp/src/bp/min_sum.rs b/crates/relay_bp/src/bp/min_sum.rs
+index 4a02285..7df59df 100644
+--- a/crates/relay_bp/src/bp/min_sum.rs
++++ b/crates/relay_bp/src/bp/min_sum.rs
+@@ -712,6 +712,12 @@ where
+         self.config.log_prior_ratios()
+     }
+ 
++    fn set_error_priors(&mut self, error_priors: ArrayView1<f64>) {
++        Arc::make_mut(&mut self.config).error_priors.assign(&error_priors);
++        let lpr = self.config.log_prior_ratios();
++        self.set_log_prior_ratio_f64(lpr);
++    }
++
+     fn decode_detailed(&mut self, detectors: ArrayView1<Bit>) -> DecodeResult {
+         // Initialize probability ratios
+         self.initialize_decoder();
+diff --git a/crates/relay_bp/src/bp/relay.rs b/crates/relay_bp/src/bp/relay.rs
+index 2542df7..e152c37 100644
+--- a/crates/relay_bp/src/bp/relay.rs
++++ b/crates/relay_bp/src/bp/relay.rs
+@@ -278,6 +278,10 @@ where
+         self.bp_decoder.log_prior_ratios()
+     }
+ 
++    fn set_error_priors(&mut self, error_priors: ArrayView1<f64>) {
++        self.bp_decoder.set_error_priors(error_priors);
++    }
++
+     fn decode_detailed(&mut self, detectors: ArrayView1<Bit>) -> DecodeResult {
+         // Initialization
+         let mut num_conv = 0;
+diff --git a/crates/relay_bp/src/decoder.rs b/crates/relay_bp/src/decoder.rs
+index e2c576f..5ebf0aa 100644
+--- a/crates/relay_bp/src/decoder.rs
++++ b/crates/relay_bp/src/decoder.rs
+@@ -44,6 +44,7 @@ impl Mod2Mul<&Array1<Bit>> for SparseBitMatrix {
+ pub trait Decoder: DynClone + Sync {
+     fn check_matrix(&self) -> Arc<SparseBitMatrix>;
+     fn log_prior_ratios(&mut self) -> Array1<f64>;
++    fn set_error_priors(&mut self, _error_priors: ArrayView1<f64>) { unimplemented!("set_error_priors"); }
+     /// Decode a single input problem
+     fn decode(&mut self, detectors: ArrayView1<Bit>) -> Array1<Bit> {
+         self.decode_detailed(detectors).decoding
+diff --git a/crates/relay_bp_py/src/bp/relay.rs b/crates/relay_bp_py/src/bp/relay.rs
+index a17e98a..86320d5 100644
+--- a/crates/relay_bp_py/src/bp/relay.rs
++++ b/crates/relay_bp_py/src/bp/relay.rs
+@@ -96,6 +96,13 @@ macro_rules! create_bp_interface {
+                 Ok((min_sum_decoder, dyn_decoder))
+             }
+ 
++            pub fn set_error_priors(
++                mut self_: PyRefMut<'_, Self>,
++                error_priors: PyReadonlyArray1<'_, f64>,
++            ) {
++                self_.as_super().inner().set_error_priors(error_priors.as_array());
++            }
++
+             pub fn decode<'py>(
+                 mut self_: PyRefMut<'_, Self>,
+                 py: Python<'py>,

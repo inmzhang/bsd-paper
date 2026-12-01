@@ -1,0 +1,68 @@
+diff --git a/src/tesseract.pybind.h b/src/tesseract.pybind.h
+index b06a92a..607cfc5 100644
+--- a/src/tesseract.pybind.h
++++ b/src/tesseract.pybind.h
+@@ -350,6 +350,41 @@ void add_tesseract_module(py::module& root) {
+         config : TesseractConfig
+             The configuration object for the decoder.
+       )pbdoc")
++      .def(
++          "decode_with_probability_updates",
++          [](TesseractDecoder& self, const py::array_t<bool>& syndrome,
++             const py::array_t<int64_t, py::array::c_style | py::array::forcecast>& error_indices,
++             const py::array_t<double, py::array::c_style | py::array::forcecast>& probabilities) {
++            if ((size_t)syndrome.size() != self.num_detectors) {
++              std::string msg = "Syndrome array size (" + std::to_string(syndrome.size()) +
++                                ") does not match the number of detectors in the decoder (" +
++                                std::to_string(self.num_detectors) + ").";
++              throw std::invalid_argument(msg);
++            }
++            if (error_indices.size() != probabilities.size()) {
++              throw std::invalid_argument("error_indices and probabilities must have equal length.");
++            }
++            std::vector<uint64_t> detections;
++            auto syndrome_unchecked = syndrome.unchecked<1>();
++            for (size_t i = 0; i < (size_t)syndrome_unchecked.size(); ++i) {
++              if (syndrome_unchecked(i)) {
++                detections.push_back(i);
++              }
++            }
++            std::vector<ErrorProbabilityUpdate> updates;
++            size_t n_upd = static_cast<size_t>(error_indices.size());
++            updates.reserve(n_upd);
++            auto idx_ptr = static_cast<const int64_t*>(error_indices.request().ptr);
++            auto prob_ptr = static_cast<const double*>(probabilities.request().ptr);
++            for (size_t k = 0; k < n_upd; ++k) {
++              updates.push_back({static_cast<size_t>(idx_ptr[k]), prob_ptr[k]});
++            }
++            DecodeResult res = self.decode_result(detections, updates);
++            return std::make_pair(std::move(res.predicted_errors), res.low_confidence);
++          },
++          py::arg("syndrome"), py::arg("error_indices"), py::arg("probabilities"),
++          py::call_guard<py::scoped_ostream_redirect, py::scoped_estream_redirect>(),
++          "Decodes one shot with temporary in-place DEM error probability updates and RAII rollback.")
+       .def(
+           "decode_to_errors",
+           [](TesseractDecoder& self, const py::array_t<bool>& syndrome) {
+diff --git a/src/tesseract.pybind.cc b/src/tesseract.pybind.cc
+index 6c2e208..b73ce0c 100644
+--- a/src/tesseract.pybind.cc
++++ b/src/tesseract.pybind.cc
+@@ -20,7 +20,7 @@
+ #include "common.pybind.h"
+ #include "multi_pass/multi_pass_sinter_compat.pybind.h"
+ #include "pybind11/detail/common.h"
+-#include "simplex.pybind.h"
++
+ #include "tesseract_sinter_compat.pybind.h"
+ #include "utils.pybind.h"
+ #include "visualization.pybind.h"
+@@ -31,7 +31,7 @@ PYBIND11_MODULE(tesseract_decoder, tesseract) {
+ 
+   add_common_module(tesseract);
+   add_utils_module(tesseract);
+-  add_simplex_module(tesseract);
++
+   add_visualization_module(tesseract);
+   add_tesseract_module(tesseract);
+   pybind_sinter_compat(tesseract);

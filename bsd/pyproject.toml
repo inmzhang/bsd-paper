@@ -1,0 +1,30 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "bsd"
+version = "0.1.0"
+description = "Bayesian sector decoupling for quantum error correction decoders"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "stim>=1.13",
+]
+
+[project.optional-dependencies]
+backends = [
+    "pymatching==2.4.0",
+    "chromobius==1.1.1",
+    "ldpc==2.4.1",
+    "tesseract-decoder==0.1.1.dev20261117025421",
+    "relay-bp==0.2.2",
+]
+dev = ["pytest>=8.0"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "bsd._bsd"

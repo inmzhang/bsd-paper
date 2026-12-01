@@ -1,0 +1,3451 @@
+{
+  "cells": {
+    "color_d11_p0.0015": {
+      "d": 11,
+      "rounds": 11,
+      "p": 0.0015,
+      "shots": 4000000,
+      "triggered_shots": 3257051,
+      "arb_shots": 265,
+      "paired_2p": {
+        "both_ok": 3999710,
+        "rescues": 93,
+        "regressions": 27,
+        "both_fail": 170
+      },
+      "trigger_rate": 0.81426275,
+      "arb_rate": 6.625e-05,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.3350253807106598,
+        "ci95_lo": 1.2203350956305397,
+        "ci95_hi": 1.4756114040870139
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 6.575e-05,
+            "low": 5.181e-05,
+            "high": 8.19925e-05
+          },
+          "eps_l": {
+            "best": 5.9774513736510215e-06,
+            "low": 4.710110924177613e-06,
+            "high": 7.454141451312957e-06
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 4.925e-05,
+            "low": 3.73325e-05,
+            "high": 6.34675e-05
+          },
+          "eps_l": {
+            "best": 4.4773729602765044e-06,
+            "low": 3.39392122927773e-06,
+            "high": 5.76993918532942e-06
+          }
+        }
+      },
+      "errors": {
+        "bsd": 263,
+        "bsd_2p": 197
+      },
+      "status": {
+        "bsd": {
+          "ok": 4000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 4000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 4000000,
+        "bsd_2p": 7257051
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.81426275
+      },
+      "anatomy_counts": {
+        "bsd_fails": 263,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 204,
+        "full_also_failed": 59,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 204,
+        "corr_lim_fixed_by_bsd2p": 88
+      }
+    },
+    "color_d11_p0.001": {
+      "d": 11,
+      "rounds": 11,
+      "p": 0.001,
+      "shots": 16000000,
+      "triggered_shots": 8537362,
+      "arb_shots": 89,
+      "paired_2p": {
+        "both_ok": 15999904,
+        "rescues": 34,
+        "regressions": 8,
+        "both_fail": 54
+      },
+      "trigger_rate": 0.533585125,
+      "arb_rate": 5.5625e-06,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.4193548387096775,
+        "ci95_lo": 1.2054706708816296,
+        "ci95_hi": 1.7017543859649122
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 5.5e-06,
+            "low": 3.59875e-06,
+            "high": 7.97625e-06
+          },
+          "eps_l": {
+            "best": 5.000012499589701e-07,
+            "low": 3.271596260567833e-07,
+            "high": 7.25116265365422e-07
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 3.875e-06,
+            "low": 2.321875e-06,
+            "high": 6.0025000000000006e-06
+          },
+          "eps_l": {
+            "best": 3.522733477145934e-07,
+            "low": 2.1107976821976848e-07,
+            "high": 5.45683306985012e-07
+          }
+        }
+      },
+      "errors": {
+        "bsd": 88,
+        "bsd_2p": 62
+      },
+      "status": {
+        "bsd": {
+          "ok": 16000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 16000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 16000000,
+        "bsd_2p": 24537362
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.533585125
+      },
+      "anatomy_counts": {
+        "bsd_fails": 88,
+        "prim_mle_rescued": 1,
+        "full_rescued_corr_lim": 69,
+        "full_also_failed": 19,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 68,
+        "corr_lim_fixed_by_bsd2p": 32
+      }
+    },
+    "color_d11_p0.0025": {
+      "d": 11,
+      "rounds": 11,
+      "p": 0.0025,
+      "shots": 240000,
+      "triggered_shots": 237822,
+      "arb_shots": 343,
+      "paired_2p": {
+        "both_ok": 239511,
+        "rescues": 133,
+        "regressions": 41,
+        "both_fail": 315
+      },
+      "trigger_rate": 0.990925,
+      "arb_rate": 0.0014291666666666667,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.2584269662921348,
+        "ci95_lo": 1.1803235885802337,
+        "ci95_hi": 1.341692789968652
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0018666666666666666,
+            "low": 0.0015580000000000001,
+            "high": 0.0022135416666666666
+          },
+          "eps_l": {
+            "best": 0.00016984112627427272,
+            "low": 0.00014173676749384967,
+            "high": 0.0002014338159670448
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0014833333333333332,
+            "low": 0.0012101666666666667,
+            "high": 0.0017947500000000001
+          },
+          "eps_l": {
+            "best": 0.0001349394913340296,
+            "low": 0.00011007571482823941,
+            "high": 0.00016329234757295197
+          }
+        }
+      },
+      "errors": {
+        "bsd": 448,
+        "bsd_2p": 356
+      },
+      "status": {
+        "bsd": {
+          "ok": 240000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 240000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 240000,
+        "bsd_2p": 477822
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.990925
+      }
+    },
+    "color_d11_p0.002": {
+      "d": 11,
+      "rounds": 11,
+      "p": 0.002,
+      "shots": 1200000,
+      "triggered_shots": 1141505,
+      "arb_shots": 412,
+      "paired_2p": {
+        "both_ok": 1199433,
+        "rescues": 180,
+        "regressions": 48,
+        "both_fail": 339
+      },
+      "trigger_rate": 0.9512541666666666,
+      "arb_rate": 0.00034333333333333335,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.3410852713178294,
+        "ci95_lo": 1.256656998856121,
+        "ci95_hi": 1.4342131720050797
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0004325,
+            "low": 0.00036573333333333335,
+            "high": 0.0005069333333333334
+          },
+          "eps_l": {
+            "best": 3.932591354338655e-05,
+            "low": 3.325401344400625e-05,
+            "high": 4.6095470978002595e-05
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0003225,
+            "low": 0.00026535,
+            "high": 0.00038731666666666666
+          },
+          "eps_l": {
+            "best": 2.93224804793768e-05,
+            "low": 2.4125637294036828e-05,
+            "high": 3.5216806522853084e-05
+          }
+        }
+      },
+      "errors": {
+        "bsd": 519,
+        "bsd_2p": 387
+      },
+      "status": {
+        "bsd": {
+          "ok": 1200000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 1200000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 1200000,
+        "bsd_2p": 2341505
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9512541666666667
+      },
+      "anatomy_counts": {
+        "bsd_fails": 519,
+        "prim_mle_rescued": 9,
+        "full_rescued_corr_lim": 386,
+        "full_also_failed": 133,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 386,
+        "corr_lim_fixed_by_bsd2p": 170
+      }
+    },
+    "color_d11_p0.003": {
+      "d": 11,
+      "rounds": 11,
+      "p": 0.003,
+      "shots": 80000,
+      "triggered_shots": 79903,
+      "arb_shots": 416,
+      "paired_2p": {
+        "both_ok": 79411,
+        "rescues": 172,
+        "regressions": 63,
+        "both_fail": 354
+      },
+      "trigger_rate": 0.9987875,
+      "arb_rate": 0.0052,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.2613908872901678,
+        "ci95_lo": 1.181813208673165,
+        "ci95_hi": 1.3445037493712053
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.006575,
+            "low": 0.005569,
+            "high": 0.007694625000000001
+          },
+          "eps_l": {
+            "best": 0.000599521172532036,
+            "low": 0.0005075588478533621,
+            "high": 0.0007019699916991362
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0052125,
+            "low": 0.004322375,
+            "high": 0.0062165
+          },
+          "eps_l": {
+            "best": 0.0004749901084275532,
+            "low": 0.00039371733376158957,
+            "high": 0.0005667396051304285
+          }
+        }
+      },
+      "errors": {
+        "bsd": 526,
+        "bsd_2p": 417
+      },
+      "status": {
+        "bsd": {
+          "ok": 80000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 80000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 80000,
+        "bsd_2p": 159903
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9987875
+      }
+    },
+    "color_d11_p0.004": {
+      "d": 11,
+      "rounds": 11,
+      "p": 0.004,
+      "shots": 36000,
+      "triggered_shots": 35999,
+      "arb_shots": 808,
+      "paired_2p": {
+        "both_ok": 34524,
+        "rescues": 316,
+        "regressions": 168,
+        "both_fail": 992
+      },
+      "trigger_rate": 0.9999722222222223,
+      "arb_rate": 0.022444444444444444,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1275862068965516,
+        "ci95_lo": 1.0894763366761024,
+        "ci95_hi": 1.1700891472868218
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.036333333333333336,
+            "low": 0.032785555555555554,
+            "high": 0.04011833333333333
+          },
+          "eps_l": {
+            "best": 0.003358875915800308,
+            "low": 0.0030258714772126716,
+            "high": 0.00371537775028119
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.03222222222222222,
+            "low": 0.028881666666666667,
+            "high": 0.03580194444444444
+          },
+          "eps_l": {
+            "best": 0.0029730976085734495,
+            "low": 0.0026607222259327212,
+            "high": 0.0033089273617626924
+          }
+        }
+      },
+      "errors": {
+        "bsd": 1308,
+        "bsd_2p": 1160
+      },
+      "status": {
+        "bsd": {
+          "ok": 36000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 36000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 36000,
+        "bsd_2p": 71999
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9999722222222223
+      }
+    },
+    "color_d11_p0.005": {
+      "d": 11,
+      "rounds": 11,
+      "p": 0.005,
+      "shots": 20000,
+      "triggered_shots": 20000,
+      "arb_shots": 1467,
+      "paired_2p": {
+        "both_ok": 17088,
+        "rescues": 611,
+        "regressions": 368,
+        "both_fail": 1933
+      },
+      "trigger_rate": 1.0,
+      "arb_rate": 0.07335,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.105606258148631,
+        "ci95_lo": 1.077877229180984,
+        "ci95_hi": 1.134153069631782
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.1272,
+            "low": 0.11861500000000001,
+            "high": 0.1361285
+          },
+          "eps_l": {
+            "best": 0.012291906458046453,
+            "low": 0.011412625770068963,
+            "high": 0.0132147490057819
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.11505,
+            "low": 0.106841,
+            "high": 0.12361300000000001
+          },
+          "eps_l": {
+            "best": 0.01104978247084587,
+            "low": 0.010219302831567467,
+            "high": 0.011923571759390517
+          }
+        }
+      },
+      "errors": {
+        "bsd": 2544,
+        "bsd_2p": 2301
+      },
+      "status": {
+        "bsd": {
+          "ok": 20000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 20000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 20000,
+        "bsd_2p": 40000
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 2.0
+      }
+    },
+    "color_d5_p0.00075": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.00075,
+      "shots": 800000,
+      "triggered_shots": 32370,
+      "arb_shots": 203,
+      "paired_2p": {
+        "both_ok": 799485,
+        "rescues": 90,
+        "regressions": 30,
+        "both_fail": 395
+      },
+      "trigger_rate": 0.0404625,
+      "arb_rate": 0.00025375,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1411764705882352,
+        "ci95_lo": 1.0879978021978023,
+        "ci95_hi": 1.1980204071751919
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.00060625,
+            "low": 0.000509625,
+            "high": 0.000714375
+          },
+          "eps_l": {
+            "best": 0.00012127941382489293,
+            "low": 0.00010194578376676589,
+            "high": 0.00014291584403924862
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.00053125,
+            "low": 0.00044115,
+            "high": 0.00063285
+          },
+          "eps_l": {
+            "best": 0.00010627258532447392,
+            "low": 8.82455731880949e-05,
+            "high": 0.0001266020521011324
+          }
+        }
+      },
+      "errors": {
+        "bsd": 485,
+        "bsd_2p": 425
+      },
+      "status": {
+        "bsd": {
+          "ok": 800000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 800000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 800000,
+        "bsd_2p": 832370
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.0404625
+      }
+    },
+    "color_d5_p0.0015": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.0015,
+      "shots": 400000,
+      "triggered_shots": 58038,
+      "arb_shots": 685,
+      "paired_2p": {
+        "both_ok": 397970,
+        "rescues": 269,
+        "regressions": 119,
+        "both_fail": 1642
+      },
+      "trigger_rate": 0.145095,
+      "arb_rate": 0.0017125,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0851788756388416,
+        "ci95_lo": 1.0629775574302025,
+        "ci95_hi": 1.1083924840627846
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0047775,
+            "low": 0.004383575,
+            "high": 0.005194225
+          },
+          "eps_l": {
+            "best": 0.0009573312121837763,
+            "low": 0.0008782563140429245,
+            "high": 0.0010410101491455936
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0044025,
+            "low": 0.004024725,
+            "high": 0.004803075
+          },
+          "eps_l": {
+            "best": 0.000882054668970178,
+            "low": 0.0008062440110685465,
+            "high": 0.0009624658989286772
+          }
+        }
+      },
+      "errors": {
+        "bsd": 1911,
+        "bsd_2p": 1761
+      },
+      "status": {
+        "bsd": {
+          "ok": 400000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 400000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 400000,
+        "bsd_2p": 458038
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.145095
+      },
+      "anatomy_counts": {
+        "bsd_fails": 1911,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 693,
+        "full_also_failed": 1218,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 636,
+        "corr_lim_fixed_by_bsd2p": 242
+      }
+    },
+    "color_d5_p0.001": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.001,
+      "shots": 600000,
+      "triggered_shots": 42296,
+      "arb_shots": 371,
+      "paired_2p": {
+        "both_ok": 599037,
+        "rescues": 178,
+        "regressions": 48,
+        "both_fail": 737
+      },
+      "trigger_rate": 0.07049333333333334,
+      "arb_rate": 0.0006183333333333334,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1656050955414012,
+        "ci95_lo": 1.125953958121022,
+        "ci95_hi": 1.2078272604588394
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.001525,
+            "low": 0.0013453333333333334,
+            "high": 0.0017199666666666666
+          },
+          "eps_l": {
+            "best": 0.00030518622041764143,
+            "low": 0.0002692115773965664,
+            "high": 0.00034423024068586106
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0013083333333333334,
+            "low": 0.0011424500000000001,
+            "high": 0.0014895166666666667
+          },
+          "eps_l": {
+            "best": 0.0002618037131510986,
+            "low": 0.00022859448699108498,
+            "high": 0.0002980809849180144
+          }
+        }
+      },
+      "errors": {
+        "bsd": 915,
+        "bsd_2p": 785
+      },
+      "status": {
+        "bsd": {
+          "ok": 600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 600000,
+        "bsd_2p": 642296
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.0704933333333333
+      },
+      "anatomy_counts": {
+        "bsd_fails": 915,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 387,
+        "full_also_failed": 528,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 342,
+        "corr_lim_fixed_by_bsd2p": 161
+      }
+    },
+    "color_d5_p0.0025": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.0025,
+      "shots": 100000,
+      "triggered_shots": 33275,
+      "arb_shots": 663,
+      "paired_2p": {
+        "both_ok": 97893,
+        "rescues": 234,
+        "regressions": 150,
+        "both_fail": 1723
+      },
+      "trigger_rate": 0.33275,
+      "arb_rate": 0.00663,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0448478376935397,
+        "ci95_lo": 1.0238462717927375,
+        "ci95_hi": 1.0658184444906806
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.01957,
+            "low": 0.0179859,
+            "high": 0.0212427
+          },
+          "eps_l": {
+            "best": 0.003945003555524407,
+            "low": 0.0036233422514904134,
+            "high": 0.0042851072577859695
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.01873,
+            "low": 0.0171806,
+            "high": 0.020368
+          },
+          "eps_l": {
+            "best": 0.003774384621730076,
+            "low": 0.003459980227514592,
+            "high": 0.004107199896860481
+          }
+        }
+      },
+      "errors": {
+        "bsd": 1957,
+        "bsd_2p": 1873
+      },
+      "status": {
+        "bsd": {
+          "ok": 100000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 100000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 100000,
+        "bsd_2p": 133275
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.33275
+      }
+    },
+    "color_d5_p0.002": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.002,
+      "shots": 200000,
+      "triggered_shots": 47716,
+      "arb_shots": 645,
+      "paired_2p": {
+        "both_ok": 197827,
+        "rescues": 260,
+        "regressions": 124,
+        "both_fail": 1789
+      },
+      "trigger_rate": 0.23858,
+      "arb_rate": 0.003225,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0710925248301097,
+        "ci95_lo": 1.050102198261554,
+        "ci95_hi": 1.0915925764532504
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.010245,
+            "low": 0.00943045,
+            "high": 0.011104600000000001
+          },
+          "eps_l": {
+            "best": 0.0020574487902058625,
+            "low": 0.0018932451953720397,
+            "high": 0.002230851214497176
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.009565,
+            "low": 0.00877845,
+            "high": 0.0103967
+          },
+          "eps_l": {
+            "best": 0.0019203614258345159,
+            "low": 0.0017618875665561529,
+            "high": 0.0020880416474636787
+          }
+        }
+      },
+      "errors": {
+        "bsd": 2049,
+        "bsd_2p": 1913
+      },
+      "status": {
+        "bsd": {
+          "ok": 200000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 200000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 200000,
+        "bsd_2p": 247716
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.23858
+      },
+      "anatomy_counts": {
+        "bsd_fails": 2049,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 680,
+        "full_also_failed": 1369,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 628,
+        "corr_lim_fixed_by_bsd2p": 222
+      }
+    },
+    "color_d5_p0.003": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.003,
+      "shots": 80000,
+      "triggered_shots": 33826,
+      "arb_shots": 722,
+      "paired_2p": {
+        "both_ok": 77263,
+        "rescues": 278,
+        "regressions": 164,
+        "both_fail": 2295
+      },
+      "trigger_rate": 0.422825,
+      "arb_rate": 0.009025,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0463603090687272,
+        "ci95_lo": 1.0299595141700404,
+        "ci95_hi": 1.0639635031548949
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0321625,
+            "low": 0.029897500000000004,
+            "high": 0.034535125
+          },
+          "eps_l": {
+            "best": 0.006516887915318015,
+            "low": 0.006052319072742285,
+            "high": 0.00700446515436437
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0307375,
+            "low": 0.028523000000000003,
+            "high": 0.033060125
+          },
+          "eps_l": {
+            "best": 0.006224508172303356,
+            "low": 0.005770821505268753,
+            "high": 0.006701238345015459
+          }
+        }
+      },
+      "errors": {
+        "bsd": 2573,
+        "bsd_2p": 2459
+      },
+      "status": {
+        "bsd": {
+          "ok": 80000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 80000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 80000,
+        "bsd_2p": 113826
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.422825
+      }
+    },
+    "color_d5_p0.004": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.004,
+      "shots": 60000,
+      "triggered_shots": 35300,
+      "arb_shots": 1084,
+      "paired_2p": {
+        "both_ok": 55599,
+        "rescues": 423,
+        "regressions": 261,
+        "both_fail": 3717
+      },
+      "trigger_rate": 0.5883333333333334,
+      "arb_rate": 0.01806666666666667,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0407239819004526,
+        "ci95_lo": 1.0279147028138669,
+        "ci95_hi": 1.054323907141099
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.069,
+            "low": 0.06522,
+            "high": 0.07291233333333333
+          },
+          "eps_l": {
+            "best": 0.014197452324914095,
+            "low": 0.013398247912198569,
+            "high": 0.015027374451804798
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0663,
+            "low": 0.062591,
+            "high": 0.07014216666666666
+          },
+          "eps_l": {
+            "best": 0.013626327815223549,
+            "low": 0.01284392218877084,
+            "high": 0.014439450982527635
+          }
+        }
+      },
+      "errors": {
+        "bsd": 4140,
+        "bsd_2p": 3978
+      },
+      "status": {
+        "bsd": {
+          "ok": 60000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 60000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 60000,
+        "bsd_2p": 95300
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.5883333333333334
+      }
+    },
+    "color_d5_p0.005": {
+      "d": 5,
+      "rounds": 5,
+      "p": 0.005,
+      "shots": 40000,
+      "triggered_shots": 28567,
+      "arb_shots": 1064,
+      "paired_2p": {
+        "both_ok": 35206,
+        "rescues": 380,
+        "regressions": 284,
+        "both_fail": 4130
+      },
+      "trigger_rate": 0.714175,
+      "arb_rate": 0.0266,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0217489805165383,
+        "ci95_lo": 1.010145536077549,
+        "ci95_hi": 1.0333338967771017
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.11275,
+            "low": 0.10696099999999999,
+            "high": 0.11871725
+          },
+          "eps_l": {
+            "best": 0.023641747069422014,
+            "low": 0.022370979165801996,
+            "high": 0.024958605009597568
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.11035,
+            "low": 0.1046165,
+            "high": 0.11626275000000001
+          },
+          "eps_l": {
+            "best": 0.02311411032240407,
+            "low": 0.021858202435991236,
+            "high": 0.024416082795496563
+          }
+        }
+      },
+      "errors": {
+        "bsd": 4510,
+        "bsd_2p": 4414
+      },
+      "status": {
+        "bsd": {
+          "ok": 40000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 40000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 40000,
+        "bsd_2p": 68567
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.714175
+      }
+    },
+    "color_d7_p0.00075": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.00075,
+      "shots": 4000000,
+      "triggered_shots": 453094,
+      "arb_shots": 254,
+      "paired_2p": {
+        "both_ok": 3999600,
+        "rescues": 130,
+        "regressions": 19,
+        "both_fail": 251
+      },
+      "trigger_rate": 0.1132735,
+      "arb_rate": 6.35e-05,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.4111111111111112,
+        "ci95_lo": 1.3124889184397164,
+        "ci95_hi": 1.5257384634888438
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 9.525e-05,
+            "low": 7.824500000000001e-05,
+            "high": 0.000114555
+          },
+          "eps_l": {
+            "best": 1.3607698352902098e-05,
+            "low": 1.117823199447976e-05,
+            "high": 1.6365803496620757e-05
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 6.75e-05,
+            "low": 5.336e-05,
+            "high": 8.394e-05
+          },
+          "eps_l": {
+            "best": 9.643136108627992e-06,
+            "low": 7.623031472503428e-06,
+            "high": 1.199185997691199e-05
+          }
+        }
+      },
+      "errors": {
+        "bsd": 381,
+        "bsd_2p": 270
+      },
+      "status": {
+        "bsd": {
+          "ok": 4000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 4000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 4000000,
+        "bsd_2p": 4453094
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.1132735
+      }
+    },
+    "color_d7_p0.0015": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.0015,
+      "shots": 1200000,
+      "triggered_shots": 444362,
+      "arb_shots": 917,
+      "paired_2p": {
+        "both_ok": 1198304,
+        "rescues": 372,
+        "regressions": 128,
+        "both_fail": 1196
+      },
+      "trigger_rate": 0.37030166666666664,
+      "arb_rate": 0.0007641666666666667,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1842900302114803,
+        "ci95_lo": 1.148062412182595,
+        "ci95_hi": 1.2215431627196334
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0013066666666666667,
+            "low": 0.0011878833333333334,
+            "high": 0.0014331
+          },
+          "eps_l": {
+            "best": 0.0001867712846348457,
+            "low": 0.0001697840744760981,
+            "high": 0.00020485442445905555
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0011033333333333333,
+            "low": 0.0009944833333333334,
+            "high": 0.0012198333333333334
+          },
+          "eps_l": {
+            "best": 0.00015769362985773583,
+            "low": 0.00014212963576543114,
+            "high": 0.00017435307525026644
+          }
+        }
+      },
+      "errors": {
+        "bsd": 1568,
+        "bsd_2p": 1324
+      },
+      "status": {
+        "bsd": {
+          "ok": 1200000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 1200000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 1200000,
+        "bsd_2p": 1644362
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.3703016666666668
+      },
+      "anatomy_counts": {
+        "bsd_fails": 1568,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 880,
+        "full_also_failed": 688,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 850,
+        "corr_lim_fixed_by_bsd2p": 353
+      }
+    },
+    "color_d7_p0.001": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.001,
+      "shots": 3000000,
+      "triggered_shots": 569896,
+      "arb_shots": 462,
+      "paired_2p": {
+        "both_ok": 2999130,
+        "rescues": 201,
+        "regressions": 50,
+        "both_fail": 619
+      },
+      "trigger_rate": 0.18996533333333335,
+      "arb_rate": 0.000154,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.2257100149476832,
+        "ci95_lo": 1.176553588150166,
+        "ci95_hi": 1.279320987654321
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.00027333333333333333,
+            "low": 0.00023937666666666666,
+            "high": 0.00031035666666666666
+          },
+          "eps_l": {
+            "best": 3.905219397137838e-05,
+            "low": 3.420017542266063e-05,
+            "high": 4.4342565019950264e-05
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.000223,
+            "low": 0.00019247333333333332,
+            "high": 0.0002565933333333333
+          },
+          "eps_l": {
+            "best": 3.186018791012657e-05,
+            "low": 2.749845886795832e-05,
+            "high": 3.666022214554587e-05
+          }
+        }
+      },
+      "errors": {
+        "bsd": 820,
+        "bsd_2p": 669
+      },
+      "status": {
+        "bsd": {
+          "ok": 3000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 3000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 3000000,
+        "bsd_2p": 3569896
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.1899653333333333
+      },
+      "anatomy_counts": {
+        "bsd_fails": 820,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 494,
+        "full_also_failed": 326,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 463,
+        "corr_lim_fixed_by_bsd2p": 192
+      }
+    },
+    "color_d7_p0.0025": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.0025,
+      "shots": 240000,
+      "triggered_shots": 170386,
+      "arb_shots": 1224,
+      "paired_2p": {
+        "both_ok": 237297,
+        "rescues": 481,
+        "regressions": 200,
+        "both_fail": 2022
+      },
+      "trigger_rate": 0.7099416666666667,
+      "arb_rate": 0.0051,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1264626462646266,
+        "ci95_lo": 1.1024064034794634,
+        "ci95_hi": 1.1515584708612685
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.010429166666666666,
+            "low": 0.009677041666666665,
+            "high": 0.011218833333333332
+          },
+          "eps_l": {
+            "best": 0.0014965835040391395,
+            "low": 0.001388202484710832,
+            "high": 0.0016104502761490336
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.009258333333333334,
+            "low": 0.008550416666666666,
+            "high": 0.010003916666666666
+          },
+          "eps_l": {
+            "best": 0.0013278972893049357,
+            "low": 0.0012259880329099637,
+            "high": 0.001435296416898213
+          }
+        }
+      },
+      "errors": {
+        "bsd": 2503,
+        "bsd_2p": 2222
+      },
+      "status": {
+        "bsd": {
+          "ok": 240000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 240000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 240000,
+        "bsd_2p": 410386
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.7099416666666667
+      }
+    },
+    "color_d7_p0.002": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.002,
+      "shots": 600000,
+      "triggered_shots": 334402,
+      "arb_shots": 1336,
+      "paired_2p": {
+        "both_ok": 597223,
+        "rescues": 545,
+        "regressions": 207,
+        "both_fail": 2025
+      },
+      "trigger_rate": 0.5573366666666667,
+      "arb_rate": 0.0022266666666666667,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1514336917562724,
+        "ci95_lo": 1.1258264947588852,
+        "ci95_hi": 1.1771360932730472
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0042833333333333334,
+            "low": 0.0039775,
+            "high": 0.004604366666666667
+          },
+          "eps_l": {
+            "best": 0.0006130310318417376,
+            "low": 0.0005691852798872521,
+            "high": 0.0006590683494763772
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.00372,
+            "low": 0.0034354333333333335,
+            "high": 0.004019816666666666
+          },
+          "eps_l": {
+            "best": 0.0005322777767007292,
+            "low": 0.0004915003147811792,
+            "high": 0.0005752513147885274
+          }
+        }
+      },
+      "errors": {
+        "bsd": 2570,
+        "bsd_2p": 2232
+      },
+      "status": {
+        "bsd": {
+          "ok": 600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 600000,
+        "bsd_2p": 934402
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.5573366666666666
+      },
+      "anatomy_counts": {
+        "bsd_fails": 2570,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 1326,
+        "full_also_failed": 1244,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 1305,
+        "corr_lim_fixed_by_bsd2p": 494
+      }
+    },
+    "color_d7_p0.003": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.003,
+      "shots": 160000,
+      "triggered_shots": 131143,
+      "arb_shots": 1547,
+      "paired_2p": {
+        "both_ok": 156377,
+        "rescues": 596,
+        "regressions": 309,
+        "both_fail": 2718
+      },
+      "trigger_rate": 0.81964375,
+      "arb_rate": 0.00966875,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.094813346547737,
+        "ci95_lo": 1.0747330086046114,
+        "ci95_hi": 1.1150084645753413
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0207125,
+            "low": 0.0194164375,
+            "high": 0.0220636875
+          },
+          "eps_l": {
+            "best": 0.002985536190208027,
+            "low": 0.002797139637769841,
+            "high": 0.0031821734351158426
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.01891875,
+            "low": 0.0176803125,
+            "high": 0.020212562500000003
+          },
+          "eps_l": {
+            "best": 0.0027248521466076703,
+            "low": 0.0025451094536624863,
+            "high": 0.0029128396199427087
+          }
+        }
+      },
+      "errors": {
+        "bsd": 3314,
+        "bsd_2p": 3027
+      },
+      "status": {
+        "bsd": {
+          "ok": 160000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 160000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 160000,
+        "bsd_2p": 291143
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.81964375
+      }
+    },
+    "color_d7_p0.004": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.004,
+      "shots": 80000,
+      "triggered_shots": 75015,
+      "arb_shots": 1970,
+      "paired_2p": {
+        "both_ok": 74869,
+        "rescues": 750,
+        "regressions": 420,
+        "both_fail": 3961
+      },
+      "trigger_rate": 0.9376875,
+      "arb_rate": 0.024625,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0753252682036065,
+        "ci95_lo": 1.05932170322922,
+        "ci95_hi": 1.091292910485953
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0588875,
+            "low": 0.055844375,
+            "high": 0.062032000000000004
+          },
+          "eps_l": {
+            "best": 0.0086328911473037,
+            "low": 0.00817557803307678,
+            "high": 0.009106772109565564
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0547625,
+            "low": 0.051823749999999995,
+            "high": 0.057803875000000005
+          },
+          "eps_l": {
+            "best": 0.008013300991546846,
+            "low": 0.007573302115187475,
+            "high": 0.008469901609335362
+          }
+        }
+      },
+      "errors": {
+        "bsd": 4711,
+        "bsd_2p": 4381
+      },
+      "status": {
+        "bsd": {
+          "ok": 80000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 80000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 80000,
+        "bsd_2p": 155015
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9376875
+      }
+    },
+    "color_d7_p0.005": {
+      "d": 7,
+      "rounds": 7,
+      "p": 0.005,
+      "shots": 40000,
+      "triggered_shots": 39240,
+      "arb_shots": 1846,
+      "paired_2p": {
+        "both_ok": 34665,
+        "rescues": 696,
+        "regressions": 457,
+        "both_fail": 4182
+      },
+      "trigger_rate": 0.981,
+      "arb_rate": 0.04615,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0515197240784653,
+        "ci95_lo": 1.0364018897700216,
+        "ci95_hi": 1.0663511947000672
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.12195,
+            "low": 0.11595574999999998,
+            "high": 0.12811825
+          },
+          "eps_l": {
+            "best": 0.01840729750450265,
+            "low": 0.017452784738936522,
+            "high": 0.01939536647360318
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.115975,
+            "low": 0.11011275000000001,
+            "high": 0.12201424999999999
+          },
+          "eps_l": {
+            "best": 0.017455841181029497,
+            "low": 0.016527681145708573,
+            "high": 0.01841755876671869
+          }
+        }
+      },
+      "errors": {
+        "bsd": 4878,
+        "bsd_2p": 4639
+      },
+      "status": {
+        "bsd": {
+          "ok": 40000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 40000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 40000,
+        "bsd_2p": 79240
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.981
+      }
+    },
+    "color_d9_p0.00075": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.00075,
+      "shots": 6000000,
+      "triggered_shots": 1367609,
+      "arb_shots": 49,
+      "paired_2p": {
+        "both_ok": 5999927,
+        "rescues": 27,
+        "regressions": 4,
+        "both_fail": 42
+      },
+      "trigger_rate": 0.22793483333333334,
+      "arb_rate": 8.166666666666666e-06,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.5,
+        "ci95_lo": 1.2452733923758181,
+        "ci95_hi": 1.8604812661498706
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 1.15e-05,
+            "low": 7.091666666666666e-06,
+            "high": 1.744e-05
+          },
+          "eps_l": {
+            "best": 1.2777843086952956e-06,
+            "low": 7.879654465581254e-07,
+            "high": 1.937792797890303e-06
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 7.666666666666667e-06,
+            "low": 4.1950000000000005e-06,
+            "high": 1.2668333333333334e-05
+          },
+          "eps_l": {
+            "best": 8.518547545133259e-07,
+            "low": 4.661119801241398e-07,
+            "high": 1.407600517921992e-06
+          }
+        }
+      },
+      "errors": {
+        "bsd": 69,
+        "bsd_2p": 46
+      },
+      "status": {
+        "bsd": {
+          "ok": 6000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 6000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 6000000,
+        "bsd_2p": 7367609
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.2279348333333333
+      }
+    },
+    "color_d9_p0.0015": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.0015,
+      "shots": 1600000,
+      "triggered_shots": 990095,
+      "arb_shots": 364,
+      "paired_2p": {
+        "both_ok": 1599463,
+        "rescues": 161,
+        "regressions": 35,
+        "both_fail": 341
+      },
+      "trigger_rate": 0.618809375,
+      "arb_rate": 0.0002275,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.3351063829787233,
+        "ci95_lo": 1.2560975609756098,
+        "ci95_hi": 1.4204545454545454
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.00031375,
+            "low": 0.00026454375,
+            "high": 0.00036870625
+          },
+          "eps_l": {
+            "best": 3.486597325985663e-05,
+            "low": 2.9397206545933585e-05,
+            "high": 4.097407596870273e-05
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.000235,
+            "low": 0.0001927875,
+            "high": 0.0002829625
+          },
+          "eps_l": {
+            "best": 2.6113838675234646e-05,
+            "low": 2.142266896454359e-05,
+            "high": 3.14442324466091e-05
+          }
+        }
+      },
+      "errors": {
+        "bsd": 502,
+        "bsd_2p": 376
+      },
+      "status": {
+        "bsd": {
+          "ok": 1600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 1600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 1600000,
+        "bsd_2p": 2590095
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.618809375
+      },
+      "anatomy_counts": {
+        "bsd_fails": 502,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 347,
+        "full_also_failed": 155,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 342,
+        "corr_lim_fixed_by_bsd2p": 155
+      }
+    },
+    "color_d9_p0.001": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.001,
+      "shots": 4000000,
+      "triggered_shots": 1436314,
+      "arb_shots": 117,
+      "paired_2p": {
+        "both_ok": 3999826,
+        "rescues": 48,
+        "regressions": 9,
+        "both_fail": 117
+      },
+      "trigger_rate": 0.3590785,
+      "arb_rate": 2.925e-05,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.3095238095238095,
+        "ci95_lo": 1.1883949002942138,
+        "ci95_hi": 1.4615546218487392
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 4.125e-05,
+            "low": 3.04375e-05,
+            "high": 5.4365e-05
+          },
+          "eps_l": {
+            "best": 4.583417363313025e-06,
+            "low": 3.3819901955611797e-06,
+            "high": 6.0407015137764475e-06
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 3.15e-05,
+            "low": 2.21875e-05,
+            "high": 4.31125e-05
+          },
+          "eps_l": {
+            "best": 3.500049000959571e-06,
+            "low": 2.4653020884723986e-06,
+            "high": 4.7903695673534585e-06
+          }
+        }
+      },
+      "errors": {
+        "bsd": 165,
+        "bsd_2p": 126
+      },
+      "status": {
+        "bsd": {
+          "ok": 4000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 4000000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 4000000,
+        "bsd_2p": 5436314
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.3590785
+      },
+      "anatomy_counts": {
+        "bsd_fails": 165,
+        "prim_mle_rescued": 0,
+        "full_rescued_corr_lim": 112,
+        "full_also_failed": 53,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 108,
+        "corr_lim_fixed_by_bsd2p": 47
+      }
+    },
+    "color_d9_p0.0025": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.0025,
+      "shots": 240000,
+      "triggered_shots": 222625,
+      "arb_shots": 711,
+      "paired_2p": {
+        "both_ok": 238855,
+        "rescues": 273,
+        "regressions": 99,
+        "both_fail": 773
+      },
+      "trigger_rate": 0.9276041666666667,
+      "arb_rate": 0.0029625,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1995412844036697,
+        "ci95_lo": 1.153325424541087,
+        "ci95_hi": 1.248843500871948
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.004358333333333333,
+            "low": 0.003877375,
+            "high": 0.004877333333333333
+          },
+          "eps_l": {
+            "best": 0.00048519986958650563,
+            "low": 0.0004315636835915404,
+            "high": 0.0005431042810277731
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.0036333333333333335,
+            "low": 0.003195666666666667,
+            "high": 0.0041090833333333335
+          },
+          "eps_l": {
+            "best": 0.000404357105686981,
+            "low": 0.00035557940153030376,
+            "high": 0.0004574007841804395
+          }
+        }
+      },
+      "errors": {
+        "bsd": 1046,
+        "bsd_2p": 872
+      },
+      "status": {
+        "bsd": {
+          "ok": 240000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 240000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 240000,
+        "bsd_2p": 462625
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9276041666666666
+      }
+    },
+    "color_d9_p0.002": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.002,
+      "shots": 600000,
+      "triggered_shots": 489571,
+      "arb_shots": 567,
+      "paired_2p": {
+        "both_ok": 599064,
+        "rescues": 219,
+        "regressions": 79,
+        "both_fail": 638
+      },
+      "trigger_rate": 0.8159516666666666,
+      "arb_rate": 0.000945,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.195258019525802,
+        "ci95_lo": 1.1454519027484145,
+        "ci95_hi": 1.2496350364963504
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.0014283333333333333,
+            "low": 0.0012546833333333333,
+            "high": 0.0016172833333333333
+          },
+          "eps_l": {
+            "best": 0.00015880454186389947,
+            "low": 0.000139487060494492,
+            "high": 0.0001798274455278026
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.001195,
+            "low": 0.0010367833333333335,
+            "high": 0.0013685166666666667
+          },
+          "eps_l": {
+            "best": 0.0001328483506363165,
+            "low": 0.00011525126527911489,
+            "high": 0.00015214997299806132
+          }
+        }
+      },
+      "errors": {
+        "bsd": 857,
+        "bsd_2p": 717
+      },
+      "status": {
+        "bsd": {
+          "ok": 600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 600000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 600000,
+        "bsd_2p": 1089571
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.8159516666666666
+      },
+      "anatomy_counts": {
+        "bsd_fails": 857,
+        "prim_mle_rescued": 1,
+        "full_rescued_corr_lim": 546,
+        "full_also_failed": 311,
+        "full_capped_on_bsd_fail": 0,
+        "corr_lim_x_conflicted": 542,
+        "corr_lim_fixed_by_bsd2p": 209
+      }
+    },
+    "color_d9_p0.003": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.003,
+      "shots": 160000,
+      "triggered_shots": 155938,
+      "arb_shots": 1074,
+      "paired_2p": {
+        "both_ok": 157885,
+        "rescues": 442,
+        "regressions": 178,
+        "both_fail": 1495
+      },
+      "trigger_rate": 0.9746125,
+      "arb_rate": 0.0067125,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.1578003586371788,
+        "ci95_lo": 1.1270783847980999,
+        "ci95_hi": 1.1898666437728938
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.01210625,
+            "low": 0.0111179375,
+            "high": 0.01315075
+          },
+          "eps_l": {
+            "best": 0.0013524321385848248,
+            "low": 0.0012414735901292717,
+            "high": 0.001469806194865364
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.01045625,
+            "low": 0.009539,
+            "high": 0.011429874999999999
+          },
+          "eps_l": {
+            "best": 0.0011672405405618314,
+            "low": 0.001064409521907339,
+            "high": 0.001276484385194343
+          }
+        }
+      },
+      "errors": {
+        "bsd": 1937,
+        "bsd_2p": 1673
+      },
+      "status": {
+        "bsd": {
+          "ok": 160000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 160000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 160000,
+        "bsd_2p": 315938
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9746125
+      }
+    },
+    "color_d9_p0.004": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.004,
+      "shots": 60000,
+      "triggered_shots": 59858,
+      "arb_shots": 1535,
+      "paired_2p": {
+        "both_ok": 56698,
+        "rescues": 635,
+        "regressions": 319,
+        "both_fail": 2348
+      },
+      "trigger_rate": 0.9976333333333334,
+      "arb_rate": 0.025583333333333333,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.118485189351331,
+        "ci95_lo": 1.0945790837058107,
+        "ci95_hi": 1.1422590343079395
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.049716666666666666,
+            "low": 0.0464875,
+            "high": 0.053084
+          },
+          "eps_l": {
+            "best": 0.005650099280346654,
+            "low": 0.005275230668839281,
+            "high": 0.006042215383744942
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.04445,
+            "low": 0.041392500000000006,
+            "high": 0.04764733333333333
+          },
+          "eps_l": {
+            "best": 0.005039280899838405,
+            "low": 0.004686049203060372,
+            "high": 0.005409743749759666
+          }
+        }
+      },
+      "errors": {
+        "bsd": 2983,
+        "bsd_2p": 2667
+      },
+      "status": {
+        "bsd": {
+          "ok": 60000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 60000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 60000,
+        "bsd_2p": 119858
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9976333333333334
+      }
+    },
+    "color_d9_p0.005": {
+      "d": 9,
+      "rounds": 9,
+      "p": 0.005,
+      "shots": 30000,
+      "triggered_shots": 29996,
+      "arb_shots": 1672,
+      "paired_2p": {
+        "both_ok": 25807,
+        "rescues": 679,
+        "regressions": 443,
+        "both_fail": 3071
+      },
+      "trigger_rate": 0.9998666666666667,
+      "arb_rate": 0.055733333333333336,
+      "bsd_over_bsd2p": {
+        "reduction_factor": 1.0671599317017644,
+        "ci95_lo": 1.0481235231136194,
+        "ci95_hi": 1.0870724619972583
+      },
+      "rates": {
+        "bsd": {
+          "block": {
+            "best": 0.125,
+            "low": 0.11801833333333334,
+            "high": 0.132212
+          },
+          "eps_l": {
+            "best": 0.014727298096347208,
+            "low": 0.013856876081119407,
+            "high": 0.01563294289761974
+          }
+        },
+        "bsd_2p": {
+          "block": {
+            "best": 0.11713333333333334,
+            "low": 0.11034966666666667,
+            "high": 0.12415166666666667
+          },
+          "eps_l": {
+            "best": 0.013746978646868802,
+            "low": 0.01290783417860375,
+            "high": 0.014621205431930795
+          }
+        }
+      },
+      "errors": {
+        "bsd": 3750,
+        "bsd_2p": 3514
+      },
+      "status": {
+        "bsd": {
+          "ok": 30000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        },
+        "bsd_2p": {
+          "ok": 30000,
+          "low_conf": 0,
+          "invalid": 0,
+          "abstained": 0,
+          "capped": 0,
+          "error": 0
+        }
+      },
+      "solves": {
+        "bsd": 30000,
+        "bsd_2p": 59996
+      },
+      "avg_solves": {
+        "bsd": 1.0,
+        "bsd_2p": 1.9998666666666667
+      }
+    }
+  },
+  "runtime": {
+    "rt_scale_d_p1e3_color_d11_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.538,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 19771.5145,
+        "mean": 14247.753283999999,
+        "p90": 25824.963900000002,
+        "p95": 28629.70894999999,
+        "p99": 42139.25119999998
+      }
+    },
+    "rt_scale_d_p1e3_color_d11_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 2953.6435,
+        "mean": 3631.239995,
+        "p90": 5686.120000000001,
+        "p95": 6894.517499999996,
+        "p99": 17209.987299999997
+      }
+    },
+    "rt_scale_d_p1e3_color_d11_p0.001_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.001,
+      "decoder_key": "full_tesseract",
+      "shots": 80,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 211252.55349999998,
+        "mean": 317893.0913,
+        "p90": 503543.53170000005,
+        "p95": 770567.2846499995,
+        "p99": 1884614.1477599964
+      }
+    },
+    "rt_scale_d_p1e3_color_d13_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d13",
+      "distance": 13,
+      "rounds": 13,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.702,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 37826.805,
+        "mean": 30836.422278000002,
+        "p90": 46118.198000000004,
+        "p95": 50107.82589999996,
+        "p99": 79126.57455999994
+      }
+    },
+    "rt_scale_d_p1e3_color_d13_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d13",
+      "distance": 13,
+      "rounds": 13,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 5814.245999999999,
+        "mean": 6870.534434,
+        "p90": 10042.829000000002,
+        "p95": 12549.191949999988,
+        "p99": 34160.64756999999
+      }
+    },
+    "rt_scale_d_p1e3_color_d15_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d15",
+      "distance": 15,
+      "rounds": 15,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.81,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 63785.48,
+        "mean": 60695.26820200001,
+        "p90": 75313.9289,
+        "p95": 83104.30689999998,
+        "p99": 143969.03954
+      }
+    },
+    "rt_scale_d_p1e3_color_d15_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d15",
+      "distance": 15,
+      "rounds": 15,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 10208.3565,
+        "mean": 13628.542726,
+        "p90": 16208.079900000006,
+        "p95": 22227.46489999997,
+        "p99": 54616.85509999998
+      }
+    },
+    "rt_scale_d_p1e3_color_d3_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d3",
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0055,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 8.67,
+        "mean": 18.230173499999996,
+        "p90": 52.251,
+        "p95": 57.840500000000006,
+        "p99": 83.44078999999999
+      }
+    },
+    "rt_scale_d_p1e3_color_d3_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d3",
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 7.215,
+        "mean": 15.954922999999999,
+        "p90": 53.73800000000001,
+        "p95": 60.34349999999999,
+        "p99": 83.2126
+      }
+    },
+    "rt_scale_d_p1e3_color_d3_p0.001_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d3",
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.001,
+      "decoder_key": "full_tesseract",
+      "shots": 800,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 2.005,
+        "mean": 276.53967124999997,
+        "p90": 1171.7879,
+        "p95": 1306.0484999999999,
+        "p99": 1915.2633999999998
+      }
+    },
+    "rt_scale_d_p1e3_color_d5_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d5",
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.072,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 114.71000000000001,
+        "mean": 232.95999099999997,
+        "p90": 336.06600000000026,
+        "p95": 1584.61305,
+        "p99": 2084.16429
+      }
+    },
+    "rt_scale_d_p1e3_color_d5_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d5",
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 112.91,
+        "mean": 130.68249500000002,
+        "p90": 286.3351000000001,
+        "p95": 351.65845,
+        "p99": 635.12349
+      }
+    },
+    "rt_scale_d_p1e3_color_d5_p0.001_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d5",
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.001,
+      "decoder_key": "full_tesseract",
+      "shots": 800,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 4933.446,
+        "mean": 10994.27091125,
+        "p90": 19545.324,
+        "p95": 30744.520949999995,
+        "p99": 76909.49799999996
+      }
+    },
+    "rt_scale_d_p1e3_color_d7_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d7",
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.1785,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 481.548,
+        "mean": 1376.0221535,
+        "p90": 4995.124000000001,
+        "p95": 5572.103,
+        "p99": 8311.98079
+      }
+    },
+    "rt_scale_d_p1e3_color_d7_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d7",
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 476.5385,
+        "mean": 588.4536810000001,
+        "p90": 958.6219000000002,
+        "p95": 1206.97505,
+        "p99": 2773.4502999999995
+      }
+    },
+    "rt_scale_d_p1e3_color_d7_p0.001_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d7",
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.001,
+      "decoder_key": "full_tesseract",
+      "shots": 800,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 30733.108999999997,
+        "mean": 60453.04729375,
+        "p90": 85075.7841,
+        "p95": 145082.971749999,
+        "p99": 510838.02126999985
+      }
+    },
+    "rt_scale_d_p1e3_color_d9_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d9",
+      "distance": 9,
+      "rounds": 9,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.3475,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 1482.211,
+        "mean": 5162.842988,
+        "p90": 12661.7419,
+        "p95": 13999.4255,
+        "p99": 20643.652700000002
+      }
+    },
+    "rt_scale_d_p1e3_color_d9_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d9",
+      "distance": 9,
+      "rounds": 9,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 1297.171,
+        "mean": 1617.245841,
+        "p90": 2502.829000000001,
+        "p95": 3233.553499999999,
+        "p99": 7538.577299999999
+      }
+    },
+    "rt_scale_d_p1e3_color_d9_p0.001_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p1e3",
+      "circuit_key": "color_d9",
+      "distance": 9,
+      "rounds": 9,
+      "p": 0.001,
+      "decoder_key": "full_tesseract",
+      "shots": 250,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 91747.256,
+        "mean": 180239.154016,
+        "p90": 227788.31539999996,
+        "p95": 465789.30524999986,
+        "p99": 2158561.776379997
+      }
+    },
+    "rt_scale_d_p2e3_color_d11_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.955,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 32537.653,
+        "mean": 45030.549385,
+        "p90": 71558.7919,
+        "p95": 116260.85309999996,
+        "p99": 247302.74756999983
+      }
+    },
+    "rt_scale_d_p2e3_color_d11_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 8595.958999999999,
+        "mean": 17075.535666,
+        "p90": 32474.106900000002,
+        "p95": 57317.85795,
+        "p99": 145314.32995999994
+      }
+    },
+    "rt_scale_d_p2e3_color_d11_p0.002_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.002,
+      "decoder_key": "full_tesseract",
+      "shots": 80,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 1464225.1425,
+        "mean": 2925128.6651125,
+        "p90": 8982216.93,
+        "p95": 10278611.3061,
+        "p99": 11766314.3892
+      }
+    },
+    "rt_scale_d_p2e3_color_d13_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d13",
+      "distance": 13,
+      "rounds": 13,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.986,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 62141.981,
+        "mean": 84958.466,
+        "p90": 134785.702,
+        "p95": 194750.91039999996,
+        "p99": 360372.92162999976
+      }
+    },
+    "rt_scale_d_p2e3_color_d13_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d13",
+      "distance": 13,
+      "rounds": 13,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 17966.665,
+        "mean": 32663.552794,
+        "p90": 62889.76550000004,
+        "p95": 92217.57704999989,
+        "p99": 248962.56378999964
+      }
+    },
+    "rt_scale_d_p2e3_color_d15_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d15",
+      "distance": 15,
+      "rounds": 15,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.998,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 110111.01699999999,
+        "mean": 163693.982858,
+        "p90": 256442.1349000001,
+        "p95": 399883.8868999994,
+        "p99": 1091452.0237099999
+      }
+    },
+    "rt_scale_d_p2e3_color_d15_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d15",
+      "distance": 15,
+      "rounds": 15,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 500,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 33758.456999999995,
+        "mean": 68173.65565,
+        "p90": 122981.53000000003,
+        "p95": 206934.21669999955,
+        "p99": 626359.4403399994
+      }
+    },
+    "rt_scale_d_p2e3_color_d3_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d3",
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.029,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 9.88,
+        "mean": 34.5757,
+        "p90": 63.86100000000002,
+        "p95": 72.40099999999998,
+        "p99": 372.18499999999995
+      }
+    },
+    "rt_scale_d_p2e3_color_d3_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d3",
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 8.01,
+        "mean": 26.486227500000002,
+        "p90": 65.5839,
+        "p95": 71.98349999999996,
+        "p99": 118.42901
+      }
+    },
+    "rt_scale_d_p2e3_color_d3_p0.002_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d3",
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.002,
+      "decoder_key": "full_tesseract",
+      "shots": 800,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 2.29,
+        "mean": 536.02301875,
+        "p90": 1408.7219,
+        "p95": 1578.0535499999999,
+        "p99": 2694.005689999999
+      }
+    },
+    "rt_scale_d_p2e3_color_d5_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d5",
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.2215,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 232.41899999999998,
+        "mean": 685.8187575000001,
+        "p90": 2114.1330000000003,
+        "p95": 2532.7074999999995,
+        "p99": 3874.9886999999994
+      }
+    },
+    "rt_scale_d_p2e3_color_d5_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d5",
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 229.7495,
+        "mean": 304.640506,
+        "p90": 535.5870000000002,
+        "p95": 780.1199999999998,
+        "p99": 1652.2150999999997
+      }
+    },
+    "rt_scale_d_p2e3_color_d5_p0.002_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d5",
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.002,
+      "decoder_key": "full_tesseract",
+      "shots": 800,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 13372.131,
+        "mean": 41853.8176125,
+        "p90": 50886.5769,
+        "p95": 104221.77849999978,
+        "p99": 597723.2280299994
+      }
+    },
+    "rt_scale_d_p2e3_color_d7_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d7",
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.548,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 5288.5064999999995,
+        "mean": 4894.9601490000005,
+        "p90": 9099.267,
+        "p95": 12435.381499999996,
+        "p99": 25032.021379999995
+      }
+    },
+    "rt_scale_d_p2e3_color_d7_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d7",
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 1030.702,
+        "mean": 1743.3577345,
+        "p90": 2944.5220000000004,
+        "p95": 5083.450499999996,
+        "p99": 14195.887389999998
+      }
+    },
+    "rt_scale_d_p2e3_color_d7_p0.002_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d7",
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.002,
+      "decoder_key": "full_tesseract",
+      "shots": 800,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 91751.716,
+        "mean": 386901.48286,
+        "p90": 780821.1636,
+        "p95": 1658326.7926499983,
+        "p99": 5599717.875949999
+      }
+    },
+    "rt_scale_d_p2e3_color_d9_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d9",
+      "distance": 9,
+      "rounds": 9,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.8295,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 16169.998,
+        "mean": 19073.110458,
+        "p90": 30412.303300000003,
+        "p95": 42247.86705,
+        "p99": 89117.17171999991
+      }
+    },
+    "rt_scale_d_p2e3_color_d9_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d9",
+      "distance": 9,
+      "rounds": 9,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 2000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 3406.718,
+        "mean": 6311.7093190000005,
+        "p90": 11718.989000000001,
+        "p95": 17928.146949999995,
+        "p99": 46551.81307999999
+      }
+    },
+    "rt_scale_d_p2e3_color_d9_p0.002_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_d_p2e3",
+      "circuit_key": "color_d9",
+      "distance": 9,
+      "rounds": 9,
+      "p": 0.002,
+      "decoder_key": "full_tesseract",
+      "shots": 250,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 436210.97400000005,
+        "mean": 1430873.187268,
+        "p90": 4556478.196199999,
+        "p95": 7540189.00565,
+        "p99": 10569192.194009999
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.0005_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.0005,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.163,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 1316.51,
+        "mean": 4188.752,
+        "p90": 18647.027,
+        "p95": 19700.436449999997,
+        "p99": 21277.97539
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.0005_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.0005,
+      "decoder_key": "bsd_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 1300.9505,
+        "mean": 1412.03251,
+        "p90": 2232.224,
+        "p95": 2574.0959499999994,
+        "p99": 3392.6735
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.0005_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.0005,
+      "decoder_key": "full_tesseract",
+      "shots": 80,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 83338.831,
+        "mean": 93438.9317625,
+        "p90": 141217.8359,
+        "p95": 156758.0892,
+        "p99": 221546.1662599989
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.0015_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.0015,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.823,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 25229.8715,
+        "mean": 27785.597234,
+        "p90": 37156.627,
+        "p95": 47591.60844999999,
+        "p99": 128976.78218999998
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.0015_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.0015,
+      "decoder_key": "bsd_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 4876.717000000001,
+        "mean": 8230.442726,
+        "p90": 12350.001900000005,
+        "p95": 17920.819999999996,
+        "p99": 60479.95473999999
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.001_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.001,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.538,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 19825.2415,
+        "mean": 14305.048041,
+        "p90": 25898.532,
+        "p95": 28762.27239999999,
+        "p99": 42079.871209999976
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.001_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.001,
+      "decoder_key": "bsd_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 2973.8419999999996,
+        "mean": 3653.873168,
+        "p90": 5737.581900000001,
+        "p95": 6974.755999999997,
+        "p99": 17243.6149
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.001_full_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.001,
+      "decoder_key": "full_tesseract",
+      "shots": 80,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 211248.5315,
+        "mean": 317739.932925,
+        "p90": 503105.8402000001,
+        "p95": 769699.1860499994,
+        "p99": 1879586.6287199964
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.002_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.002,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.955,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 36401.374500000005,
+        "mean": 50348.550324,
+        "p90": 79900.2491,
+        "p95": 128209.84899999989,
+        "p99": 277102.53689999983
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.002_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.002,
+      "decoder_key": "bsd_tesseract",
+      "shots": 1000,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 9682.1845,
+        "mean": 19401.401393,
+        "p90": 36350.4711,
+        "p95": 64467.57499999997,
+        "p99": 166705.17469999997
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.003_bsd_2p_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.003,
+      "decoder_key": "bsd_2p_tesseract",
+      "shots": 400,
+      "second_solve_frac": 0.9975,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 84595.28,
+        "mean": 150101.21080250002,
+        "p90": 319272.4873000001,
+        "p95": 545264.5768999999,
+        "p99": 1027339.9317199992
+      }
+    },
+    "rt_scale_p_d11_color_d11_p0.003_bsd_tesseract": {
+      "suite": "runtime",
+      "subsuite": "scale_p_d11",
+      "circuit_key": "color_d11",
+      "distance": 11,
+      "rounds": 11,
+      "p": 0.003,
+      "decoder_key": "bsd_tesseract",
+      "shots": 400,
+      "second_solve_frac": 0.0,
+      "cpu_model": "AMD EPYC 9755 128-Core Processor",
+      "e2e_us": {
+        "p50": 36476.183999999994,
+        "mean": 77907.0970325,
+        "p90": 180659.11100000006,
+        "p95": 309555.96099999995,
+        "p99": 634866.3602999997
+      }
+    }
+  }
+}

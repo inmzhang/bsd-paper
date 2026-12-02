@@ -68,3 +68,19 @@ tectonic main.tex
 ```
 
 The output is `paper/main.pdf`. TeX Live users can run `latexmk -pdf main.tex` in the same directory.
+
+## Citation
+
+When using BSD, please cite our [paper](https://arxiv.org/abs/2612.01694):
+
+```bibtex
+@misc{zhang2026bsd,
+  title = {Fast and Accurate Correlated Decoding of Quantum Error-Correcting Codes},
+  author = {Zhang, Yiming and Li, Riling and Liu, Ke},
+  year = {2026},
+  eprint = {2612.01694},
+  archivePrefix = {arXiv},
+  primaryClass = {quant-ph},
+  url = {https://arxiv.org/abs/2612.01694}
+}
+```
